@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 136 48" fill="none">
+  <defs>
+    <path id="letters" fill-rule="evenodd" d="M13 6H27C36 6 41 11 41 19C41 27 35 32 27 32H23V35C23 38 21 40 18 40H13C10 40 8 38 8 35V11C8 8 10 6 13 6ZM23 16V22H27C29 22 30 21 30 19C30 17 29 16 27 16H23ZM52 6H66C75 6 80 11 80 19C80 24 78 28 73 30L79 33C83 36 81 40 77 40H71C69 40 67 39 66 37L61 31V35C61 38 59 40 56 40H52C49 40 47 38 47 35V11C47 8 49 6 52 6ZM61 16V22H65C67 22 69 21 69 19C69 17 67 16 65 16H61ZM100 6H110C119 6 125 12 125 21V25C125 34 119 40 110 40H100C91 40 85 34 85 25V21C85 12 91 6 100 6ZM104 16C100 16 98 19 98 23C98 27 100 30 104 30H106C110 30 112 27 112 23C112 19 110 16 106 16H104Z"/>
+  </defs>
+  <g transform="translate(13 0) skewX(-18)">
+    <use href="#letters" transform="translate(0 2)" fill="#B43F10" stroke="#B43F10" stroke-width="3" opacity="0.5" stroke-linejoin="round"/>
+    <use href="#letters" fill="#FFFFFF"/>
+  </g>
+</svg>
