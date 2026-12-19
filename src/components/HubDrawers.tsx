@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Check, Copy, Volume2, VolumeX, Trash2, Shield } from 'lucide-react';
+import { X, Check, Copy, Volume2, VolumeX, Trash2, Shield, Flame, Trophy, Plus, UserPlus } from 'lucide-react';
 import {
   BOARD_THEMES,
   BoardTheme,
@@ -7,6 +7,7 @@ import {
   NEWTHEME_CSS_SNIPPET,
   PlayerClass,
 } from '../data/eliteData';
+import { COACH_ASSETS } from '../data/lessonPathData';
 import { ChessBoard } from './ChessBoard';
 
 interface StoreDrawerProps {
@@ -30,26 +31,26 @@ export const StoreDrawer: React.FC<StoreDrawerProps> = ({
   const previewFen = 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm sm:p-4">
-      <div className="w-full sm:max-w-2xl max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-2xl bg-[#151418] border border-[#2C2831] overflow-hidden animate-soft-pop safe-pb">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#2C2831] shrink-0">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/78 backdrop-blur-sm sm:p-4">
+      <div className="w-full sm:max-w-2xl max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-[#141416] border border-[#2C2A30] overflow-hidden animate-soft-pop safe-pb">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[#26242A] shrink-0">
           <div>
-            <h2 className="font-display text-lg font-bold text-[#F7F3F4]">Royal Store</h2>
-            <p className="text-xs text-[#A39BA0] font-clock">
+            <h2 className="font-display text-lg font-extrabold text-white">Royal Store</h2>
+            <p className="text-xs text-[#A69FA4] font-clock">
               Balance: {balance.toLocaleString()} $CHESS (virtual gameplay points)
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 text-[#A39BA0] hover:text-white cursor-pointer"
+            className="p-2 text-[#A69FA4] hover:text-white cursor-pointer"
             aria-label="Close Royal Store"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="overflow-y-auto p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="overflow-y-auto p-5 grid grid-cols-1 sm:grid-cols-2 gap-4 no-scrollbar">
           {BOARD_THEMES.map((t) => {
             const owned = unlockedThemes.includes(t.id);
             const active = activeThemeId === t.id;
@@ -58,8 +59,8 @@ export const StoreDrawer: React.FC<StoreDrawerProps> = ({
             return (
               <div
                 key={t.id}
-                className={`rounded-2xl border overflow-hidden flex flex-col ${
-                  active ? 'border-[#B63643] bg-[#1E1C22]' : 'border-[#2C2831] bg-[#0D0D0F]'
+                className={`rounded-2xl border-[1.5px] overflow-hidden flex flex-col ${
+                  active ? 'border-[#C93D4C] bg-[#1D1216]' : 'border-[#26242A] bg-[#0A0A0C]'
                 }`}
               >
                 <div className="w-full aspect-square">
@@ -67,19 +68,15 @@ export const StoreDrawer: React.FC<StoreDrawerProps> = ({
                 </div>
                 <div className="p-3.5 space-y-2.5 flex-1 flex flex-col justify-between">
                   <div>
-                    <div className="font-display font-bold text-sm text-[#F7F3F4]">{t.name}</div>
-                    <p className="text-xs text-[#A39BA0] mt-0.5">{t.description}</p>
+                    <div className="font-display font-extrabold text-sm text-white">{t.name}</div>
+                    <p className="text-xs text-[#A69FA4] mt-0.5">{t.description}</p>
                   </div>
                   <button
                     type="button"
                     disabled={!owned && !canAfford}
                     onClick={() => onSelectTheme(t)}
-                    className={`w-full py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40 ${
-                      active
-                        ? 'bg-[#AD303C]/25 border border-[#B63643] text-[#F5EBED]'
-                        : owned
-                          ? 'bg-[#1E1C22] hover:bg-[#2C2831] text-white border border-[#2C2831]'
-                          : 'bg-[#AD303C] hover:bg-[#B63643] text-white'
+                    className={`w-full py-2.5 rounded-xl text-xs font-extrabold cursor-pointer disabled:opacity-40 ${
+                      active ? 'btn-3d-green' : owned ? 'btn-3d-dark' : 'btn-3d-rose'
                     }`}
                   >
                     {active ? 'Equipped' : owned ? 'Equip Theme' : `Unlock · ${t.cost} $CHESS`}
@@ -113,43 +110,45 @@ export const EmpireDrawer: React.FC<EmpireDrawerProps> = ({
   const totalRate = tiles.reduce((sum, t) => sum + t.level * t.baseRate, 0);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm sm:p-4">
-      <div className="w-full sm:max-w-lg max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-2xl bg-[#151418] border border-[#2C2831] overflow-hidden animate-soft-pop safe-pb">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#2C2831] shrink-0">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/78 backdrop-blur-sm sm:p-4">
+      <div className="w-full sm:max-w-lg max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-[#141416] border border-[#2C2A30] overflow-hidden animate-soft-pop safe-pb">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[#26242A] shrink-0">
           <div>
-            <h2 className="font-display text-lg font-bold text-[#F7F3F4]">Chess Empire</h2>
-            <p className="text-xs text-[#A39BA0] font-clock">
-              {totalRate} / hr rate <span aria-hidden="true">·</span> {balance.toLocaleString()} $CHESS
+            <h2 className="font-display text-lg font-extrabold text-white">Chess Empire</h2>
+            <p className="text-xs text-[#A69FA4] font-clock">
+              {totalRate} / hr rate · {balance.toLocaleString()} $CHESS
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 text-[#A39BA0] hover:text-white cursor-pointer"
+            className="p-2 text-[#A69FA4] hover:text-white cursor-pointer"
             aria-label="Close Chess Empire"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="overflow-y-auto p-5 space-y-3">
+        <div className="overflow-y-auto p-5 space-y-3 no-scrollbar">
           {tiles.map((tile) => {
             const cost = tile.upgradeCost + tile.level * 180;
             const canAfford = balance >= cost;
             return (
               <div
                 key={tile.id}
-                className="rounded-2xl bg-[#0D0D0F] border border-[#2C2831] p-4 flex items-center justify-between gap-4"
+                className="rounded-2xl bg-[#0A0A0C] border border-[#26242A] p-4 flex items-center justify-between gap-4"
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="font-display font-semibold text-sm text-[#F7F3F4]">
+                    <span className="font-display font-extrabold text-sm text-white">
                       {tile.name}
                     </span>
-                    <span className="font-clock text-xs text-[#B63643]">Lv {tile.level}</span>
+                    <span className="font-clock text-xs font-bold text-[#F06B78]">
+                      Lv {tile.level}
+                    </span>
                   </div>
-                  <p className="text-xs text-[#A39BA0] mt-1">{tile.description}</p>
-                  <div className="font-clock text-[11px] text-[#766F74] mt-1">
+                  <p className="text-xs text-[#A69FA4] mt-1">{tile.description}</p>
+                  <div className="font-clock text-[11px] text-[#70696E] mt-1">
                     +{tile.baseRate} / hr per level
                   </div>
                 </div>
@@ -157,15 +156,15 @@ export const EmpireDrawer: React.FC<EmpireDrawerProps> = ({
                   type="button"
                   disabled={!canAfford}
                   onClick={() => onUpgradeTile(tile.id)}
-                  className="px-3.5 py-2.5 rounded-xl bg-[#AD303C] hover:bg-[#B63643] disabled:opacity-40 text-xs font-semibold text-white shrink-0 font-clock cursor-pointer"
+                  className="btn-3d-rose px-4 py-2.5 rounded-xl text-xs font-extrabold shrink-0 font-clock disabled:opacity-40 cursor-pointer"
                 >
                   {cost}
                 </button>
               </div>
             );
           })}
-          <p className="text-[11px] text-[#766F74] pt-2 leading-relaxed">
-            $CHESS points are strictly virtual gameplay rewards with no real-world monetary value. They cannot be bought, sold, traded, or cashed out.
+          <p className="text-[11px] text-[#70696E] pt-2 leading-relaxed">
+            $CHESS points are strictly virtual gameplay rewards with no real-world monetary value.
           </p>
         </div>
       </div>
@@ -176,15 +175,21 @@ export const EmpireDrawer: React.FC<EmpireDrawerProps> = ({
 interface ProfileDrawerProps {
   open: boolean;
   playerClass: PlayerClass;
+  streak: number;
+  balance: number;
   soundEnabled: boolean;
   onToggleSound: () => void;
   onClose: () => void;
   onResetAccount: () => void;
 }
 
+const CHART_DAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+
 export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({
   open,
   playerClass,
+  streak,
+  balance,
   soundEnabled,
   onToggleSound,
   onClose,
@@ -202,87 +207,175 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm sm:p-4">
-      <div className="w-full sm:max-w-md max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-2xl bg-[#151418] border border-[#2C2831] overflow-hidden animate-soft-pop safe-pb">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#2C2831]">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#AD303C] flex items-center justify-center font-display font-bold text-white">
-              M
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/78 backdrop-blur-sm sm:p-4">
+      <div className="w-full sm:max-w-md max-h-[90vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-[#0A0A0C] border border-[#2C2A30] overflow-hidden animate-soft-pop safe-pb">
+        {/* Exact DESIGNSAMPLE.pdf p12 blush-rose pastel header with avatar + mini board badge + 3 '+' slots */}
+        <div className="relative bg-[#F5D8DC] px-5 pt-4 pb-5 text-[#220B0F] shrink-0">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="font-display text-lg font-extrabold tracking-tight">eliteplayer</h2>
+            <button
+              type="button"
+              onClick={() => {
+                setConfirmDelete(false);
+                onClose();
+              }}
+              className="w-9 h-9 rounded-xl bg-white/70 hover:bg-white flex items-center justify-center text-[#220B0F] cursor-pointer"
+              aria-label="Close profile"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          <div className="flex items-center justify-between gap-3">
+            {/* Mini 2x2 board badge matching PDF p12 left */}
+            <div className="w-16 h-16 rounded-2xl overflow-hidden grid grid-cols-2 grid-rows-2 border-2 border-white shadow-md shrink-0">
+              <span className="bg-[#FFF6F7]" />
+              <span className="bg-[#AD303C]" />
+              <span className="bg-[#AD303C]" />
+              <span className="bg-[#FFF6F7]" />
             </div>
-            <div>
-              <h2 className="font-display text-base font-bold text-[#F7F3F4]">Profile & Settings</h2>
-              <div className="text-xs text-[#A39BA0]">
-                {playerClass} <span aria-hidden="true">·</span> Rating 1240
+
+            {/* Centered COTE chibi portrait */}
+            <div className="w-24 h-24 rounded-full overflow-hidden border-[3px] border-white bg-[#141416] shadow-lg shrink-0">
+              <img
+                src={COACH_ASSETS.calm}
+                alt="Player Avatar"
+                className="w-full h-full object-cover object-top"
+                referrerPolicy="no-referrer"
+              />
+            </div>
+
+            {/* 3 '+' trophy badge slots matching PDF p12 right */}
+            <div className="flex flex-col gap-1.5 shrink-0">
+              {[0, 1, 2].map((slot) => (
+                <span
+                  key={slot}
+                  className="w-10 h-6 rounded-lg bg-[#FFF4F5] border border-[#DFB9BF] border-b-2 border-b-[#CAA0A7] flex items-center justify-center text-[#8B6A70]"
+                >
+                  <Plus className="w-3.5 h-3.5" strokeWidth={2.8} />
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Dark obsidian scrollable stats matching PDF p12 */}
+        <div className="overflow-y-auto p-5 space-y-5 no-scrollbar">
+          {/* 7-day Progress line chart */}
+          <div className="space-y-3">
+            <h3 className="font-display text-lg font-extrabold text-white">Progress</h3>
+            <div className="pt-2 pb-1">
+              <div className="h-[1px] bg-[#26242A] mb-6" />
+              <div className="relative flex items-center justify-between px-1">
+                <span className="absolute inset-x-1 top-1/2 -translate-y-1/2 h-[2px] bg-[#3A3740]" />
+                {CHART_DAYS.map((d, i) => {
+                  const active = i < Math.min(7, streak);
+                  return (
+                    <div key={`${d}-${i}`} className="relative z-10 flex flex-col items-center gap-2">
+                      <span
+                        className={`w-2.5 h-2.5 rounded-full ${
+                          active ? 'bg-[#F06B78] ring-4 ring-[#AD303C]/30' : 'bg-[#7A757D]'
+                        }`}
+                      />
+                      <span className="text-[11px] font-bold text-[#A69FA4]">{d}</span>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              setConfirmDelete(false);
-              onClose();
-            }}
-            className="p-2 text-[#A39BA0] hover:text-white cursor-pointer"
-            aria-label="Close profile"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
 
-        <div className="overflow-y-auto p-5 space-y-4">
-          {/* Audio toggle */}
+          {/* 2x2 Overview matching PDF p12 */}
+          <div className="space-y-3">
+            <h3 className="font-display text-lg font-extrabold text-white">Overview</h3>
+            <div className="grid grid-cols-2 gap-3 text-sm">
+              <div className="flex items-center gap-2.5 font-extrabold text-white">
+                <Flame className="w-5 h-5 text-[#F06B78] fill-[#F06B78]" />
+                <span>{streak} days</span>
+              </div>
+              <div className="flex items-center gap-2.5 font-extrabold text-white">
+                <Flame className="w-5 h-5 text-[#FBBF24]" />
+                <span>Record {Math.max(streak, 6)}</span>
+              </div>
+              <div className="flex items-center gap-2.5 font-extrabold text-white font-clock">
+                <Trophy className="w-5 h-5 text-[#D4A853]" />
+                <span>{balance}</span>
+              </div>
+              <div className="flex items-center gap-2.5 font-extrabold text-[#A69FA4]">
+                <span className="text-xs px-2 py-0.5 rounded-md bg-[#1D1C20] border border-[#2C2A30] text-white">
+                  {playerClass}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Friends dashed slots matching PDF p12 */}
+          <div className="space-y-3">
+            <h3 className="font-display text-lg font-extrabold text-white">Friends</h3>
+            <div className="grid grid-cols-3 gap-2.5">
+              {[0, 1, 2].map((i) => (
+                <div
+                  key={i}
+                  className="aspect-square rounded-2xl bg-[#141416] border border-dashed border-[#34313A] flex items-center justify-center text-[#70696E]"
+                >
+                  <UserPlus className="w-7 h-7" />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Settings */}
           <button
             type="button"
             onClick={onToggleSound}
-            className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-[#0D0D0F] border border-[#2C2831] text-sm cursor-pointer"
+            className="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-[#141416] border border-[#26242A] text-sm cursor-pointer"
           >
-            <span className="flex items-center gap-2.5 text-[#F7F3F4]">
-              {soundEnabled ? <Volume2 className="w-4 h-4 text-[#B63643]" /> : <VolumeX className="w-4 h-4 text-[#766F74]" />}
+            <span className="flex items-center gap-2.5 font-bold text-white">
+              {soundEnabled ? (
+                <Volume2 className="w-4 h-4 text-[#F06B78]" />
+              ) : (
+                <VolumeX className="w-4 h-4 text-[#70696E]" />
+              )}
               Board Sound Effects
             </span>
-            <span className="text-xs font-semibold text-[#A39BA0]">
+            <span className="text-xs font-extrabold text-[#A69FA4]">
               {soundEnabled ? 'On' : 'Off'}
             </span>
           </button>
 
-          {/* Fair Play Summary */}
-          <div className="rounded-xl bg-[#0D0D0F] border border-[#2C2831] p-4 space-y-1.5">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#F7F3F4]">
-              <Shield className="w-4 h-4 text-[#B63643]" />
+          <div className="rounded-2xl bg-[#141416] border border-[#26242A] p-4 space-y-1.5">
+            <div className="flex items-center gap-2 text-xs font-extrabold text-white">
+              <Shield className="w-4 h-4 text-[#F06B78]" />
               <span>Fair Play Charter</span>
             </div>
-            <p className="text-xs text-[#A39BA0] leading-relaxed">
-              Ad-free competitive environment. External engines, multi-accounting, and rating manipulation are prohibited.
+            <p className="text-xs text-[#A69FA4] leading-relaxed">
+              Ad-free competitive environment. External engines and rating manipulation are prohibited.
             </p>
           </div>
 
-          {/* Copyable CSS theme snippet for Mohit's ChessV2 NEWTHEMEBRANCH */}
-          <div className="rounded-xl bg-[#0D0D0F] border border-[#2C2831] p-4 space-y-2.5">
+          <div className="rounded-2xl bg-[#141416] border border-[#26242A] p-4 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-[#F7F3F4]">
-                ChessV2 Theme Tokens
-              </span>
+              <span className="text-xs font-extrabold text-white">ChessV2 Theme Tokens</span>
               <button
                 type="button"
                 onClick={copyTokens}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#1E1C22] hover:bg-[#AD303C] text-[11px] font-semibold text-white transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#1D1C20] hover:bg-[#AD303C] text-[11px] font-bold text-white transition-colors cursor-pointer"
               >
                 {copiedCss ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
                 <span>{copiedCss ? 'Copied' : 'Copy CSS'}</span>
               </button>
             </div>
-            <pre className="text-[11px] font-clock text-[#A39BA0] overflow-x-auto leading-relaxed max-h-32 no-scrollbar">
+            <pre className="text-[11px] font-clock text-[#A69FA4] overflow-x-auto leading-relaxed max-h-28 no-scrollbar">
               {NEWTHEME_CSS_SNIPPET}
             </pre>
           </div>
 
-          {/* In-app Account Deletion (App Store 5.1.1(v) compliant UX) */}
-          <div className="pt-2 border-t border-[#2C2831]">
+          <div className="pt-2 border-t border-[#26242A]">
             {!confirmDelete ? (
               <button
                 type="button"
                 onClick={() => setConfirmDelete(true)}
-                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[#1E1C22] hover:bg-[#AD303C]/25 border border-[#2C2831] text-xs font-medium text-[#FCA5A5] cursor-pointer"
+                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-2xl bg-[#141416] hover:bg-[#AD303C]/22 border border-[#26242A] text-xs font-bold text-[#FCA5A5] cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Delete Local Account Data</span>
@@ -296,7 +389,7 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({
                   <button
                     type="button"
                     onClick={() => setConfirmDelete(false)}
-                    className="py-2 rounded-xl bg-[#1E1C22] text-xs font-semibold text-white cursor-pointer"
+                    className="btn-3d-dark py-2.5 rounded-xl text-xs font-bold cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -307,7 +400,7 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({
                       setConfirmDelete(false);
                       onClose();
                     }}
-                    className="py-2 rounded-xl bg-[#B63643] text-xs font-semibold text-white cursor-pointer"
+                    className="btn-3d-red py-2.5 rounded-xl text-xs font-extrabold cursor-pointer"
                   >
                     Confirm Delete
                   </button>

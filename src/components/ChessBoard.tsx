@@ -1,6 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { Chess, Square } from 'chess.js';
+import { motion } from 'framer-motion';
+import { Check, X } from 'lucide-react';
 import { BoardTheme } from '../data/eliteData';
+import { BoardArrow } from '../data/lessonPathData';
 import { ChessPiece } from './ChessPieces';
 
 interface ChessBoardProps {
@@ -10,12 +13,55 @@ interface ChessBoardProps {
   interactive?: boolean;
   showCoords?: boolean;
   lastMove?: { from: string; to: string } | null;
+  highlightColor?: 'gold' | 'yellow';
+  openRings?: string[];
+  highlightSquares?: string[];
+  arrows?: BoardArrow[];
+  squareBadges?: Record<string, 'correct' | 'wrong'>;
   onMove?: (from: string, to: string, promotion?: 'q' | 'r' | 'b' | 'n') => void;
   className?: string;
 }
 
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 const RANKS = ['8', '7', '6', '5', '4', '3', '2', '1'];
+
+function squareCenter(sq: string, orientation: 'w' | 'b'): { x: number; y: number } {
+  const f = FILES.indexOf(sq[0]);
+  const r = RANKS.indexOf(sq[1]);
+  if (f === -1 || r === -1) return { x: 0, y: 0 };
+  const col = orientation === 'w' ? f : 7 - f;
+  const row = orientation === 'w' ? r : 7 - r;
+  return { x: col * 12.5 + 6.25, y: row * 12.5 + 6.25 };
+}
+
+function buildArrowPath(
+  arrow: BoardArrow,
+  orientation: 'w' | 'b',
+): { d: string; tip: { x: number; y: number; angle: number } } {
+  const s = squareCenter(arrow.from, orientation);
+  const e = squareCenter(arrow.to, orientation);
+
+  if (arrow.style === 'knight') {
+    const dx = e.x - s.x;
+    const dy = e.y - s.y;
+    const mid = Math.abs(dy) >= Math.abs(dx) ? { x: s.x, y: e.y } : { x: e.x, y: s.y };
+    const angle = (Math.atan2(e.y - mid.y, e.x - mid.x) * 180) / Math.PI;
+    return {
+      d: `M ${s.x} ${s.y} L ${mid.x} ${mid.y} L ${e.x} ${e.y}`,
+      tip: { x: e.x, y: e.y, angle },
+    };
+  }
+
+  const angle = (Math.atan2(e.y - s.y, e.x - s.x) * 180) / Math.PI;
+  const dist = Math.hypot(e.x - s.x, e.y - s.y);
+  const shorten = dist > 6 ? 2.6 : 0;
+  const ex = e.x - Math.cos((angle * Math.PI) / 180) * shorten;
+  const ey = e.y - Math.sin((angle * Math.PI) / 180) * shorten;
+  return {
+    d: `M ${s.x} ${s.y} L ${ex} ${ey}`,
+    tip: { x: e.x, y: e.y, angle },
+  };
+}
 
 export const ChessBoard: React.FC<ChessBoardProps> = ({
   fen,
@@ -24,6 +70,11 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
   interactive = false,
   showCoords = true,
   lastMove = null,
+  highlightColor = 'yellow',
+  openRings = [],
+  highlightSquares = [],
+  arrows = [],
+  squareBadges,
   onMove,
   className = '',
 }) => {
@@ -41,6 +92,9 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
   const board = chess.board();
   const inCheck = chess.inCheck();
   const turn = chess.turn();
+
+  const openRingSet = useMemo(() => new Set(openRings), [openRings]);
+  const highlightSet = useMemo(() => new Set(highlightSquares), [highlightSquares]);
 
   const legalTargets = useMemo(() => {
     if (!selectedSquare || !interactive) return new Set<string>();
@@ -103,9 +157,7 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
   return (
     <div
       className={`relative w-full aspect-square select-none overflow-hidden ${className}`}
-      style={{
-        backgroundColor: theme.darkSquare,
-      }}
+      style={{ backgroundColor: theme.darkSquare }}
       role={interactive ? 'application' : 'img'}
       aria-label="Chessboard"
     >
@@ -120,31 +172,40 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
 
             const isSelected = selectedSquare === sq;
             const isLast = lastMove && (lastMove.from === sq || lastMove.to === sq);
+            const isHighlighted = highlightSet.has(sq);
+            const isOpenRing = openRingSet.has(sq);
             const isTarget = legalTargets.has(sq);
             const isKingChecked = checkedKingSquare === sq;
+            const badge = squareBadges?.[sq];
 
             const bg = isLight ? theme.lightSquare : theme.darkSquare;
             const coordColor = isLight ? theme.coordLight : theme.coordDark;
 
+            const lastBg =
+              highlightColor === 'yellow'
+                ? isLight
+                  ? 'rgba(247, 232, 92, 0.72)'
+                  : 'rgba(245, 224, 72, 0.58)'
+                : isLight
+                  ? 'rgba(234, 179, 8, 0.34)'
+                  : 'rgba(255, 224, 145, 0.28)';
+
             const squareContent = (
               <>
-                {/* Last move subtle warm tint */}
-                {isLast && (
+                {(isLast || isHighlighted) && (
                   <span
                     className="absolute inset-0 pointer-events-none"
-                    style={{ backgroundColor: isLight ? 'rgba(234, 179, 8, 0.32)' : 'rgba(245, 220, 150, 0.28)' }}
+                    style={{ backgroundColor: lastBg }}
                   />
                 )}
 
-                {/* Selected square highlight */}
                 {isSelected && (
                   <span
                     className="absolute inset-0 pointer-events-none"
-                    style={{ backgroundColor: 'rgba(255, 232, 160, 0.42)' }}
+                    style={{ backgroundColor: 'rgba(247, 232, 92, 0.65)' }}
                   />
                 )}
 
-                {/* Check glow */}
                 {isKingChecked && (
                   <span
                     className="absolute inset-0 pointer-events-none"
@@ -155,36 +216,77 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
                   />
                 )}
 
-                {/* Coordinate rank (leftmost column) */}
                 {showCoords && fIdx === 0 && (
                   <span
-                    className="absolute top-[4%] left-[6%] text-[9px] sm:text-[10px] font-semibold leading-none pointer-events-none font-clock"
-                    style={{ color: coordColor, opacity: 0.85 }}
+                    className="absolute top-[4%] left-[6%] text-[9px] sm:text-[10px] font-bold leading-none pointer-events-none font-clock"
+                    style={{ color: coordColor, opacity: 0.9 }}
                   >
                     {rank}
                   </span>
                 )}
 
-                {/* Coordinate file (bottom row) */}
                 {showCoords && rIdx === 7 && (
                   <span
-                    className="absolute bottom-[4%] right-[6%] text-[9px] sm:text-[10px] font-semibold leading-none pointer-events-none font-clock"
-                    style={{ color: coordColor, opacity: 0.85 }}
+                    className="absolute bottom-[4%] right-[6%] text-[9px] sm:text-[10px] font-bold leading-none pointer-events-none font-clock"
+                    style={{ color: coordColor, opacity: 0.9 }}
                   >
                     {file}
                   </span>
                 )}
 
-                {/* Piece SVG */}
                 {piece && (
-                  <ChessPiece
-                    color={piece.color}
-                    type={piece.type}
-                    className="relative z-10 w-full h-full drop-shadow-[0_1px_1.5px_rgba(0,0,0,0.28)] transition-transform duration-150"
+                  <motion.div
+                    key={`${sq}-${piece.color}-${piece.type}`}
+                    initial={{ scale: 0.9, opacity: 0.85 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                    className="relative z-10 w-full h-full"
+                  >
+                    <ChessPiece
+                      color={piece.color}
+                      type={piece.type}
+                      className="w-full h-full drop-shadow-[0_1px_1.5px_rgba(0,0,0,0.3)]"
+                    />
+                  </motion.div>
+                )}
+
+                {/* Exact DESIGNSAMPLE.pdf p16 / p18 square corner badge */}
+                {badge && (
+                  <motion.span
+                    initial={{ scale: 0, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ type: 'spring', stiffness: 460, damping: 22 }}
+                    className={`absolute top-[4%] right-[4%] z-30 w-[34%] h-[34%] rounded-md flex items-center justify-center shadow-md border border-white/40 pointer-events-none ${
+                      badge === 'correct' ? 'bg-[#38A81E]' : 'bg-[#DC2638]'
+                    }`}
+                  >
+                    {badge === 'correct' ? (
+                      <Check className="w-[75%] h-[75%] text-white" strokeWidth={3.5} />
+                    ) : (
+                      <X className="w-[75%] h-[75%] text-white" strokeWidth={3.5} />
+                    )}
+                  </motion.span>
+                )}
+
+                {/* Exact DESIGNSAMPLE.pdf p27 alternating move guide dots: solid on light squares, hollow white ring on dark squares */}
+                {isOpenRing && (
+                  <motion.span
+                    initial={{ scale: 0.4, opacity: 0 }}
+                    animate={{ scale: [0.92, 1.06, 0.92], opacity: 0.95 }}
+                    transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+                    className={
+                      isLight
+                        ? 'absolute z-20 w-[30%] h-[30%] rounded-full pointer-events-none'
+                        : 'absolute z-20 w-[32%] h-[32%] rounded-full border-[2.5px] border-white/95 bg-transparent pointer-events-none'
+                    }
+                    style={
+                      isLight
+                        ? { backgroundColor: theme.darkSquare, opacity: 0.65 }
+                        : undefined
+                    }
                   />
                 )}
 
-                {/* Legal move hint dot or capture ring */}
                 {isTarget && !piece && (
                   <span className="absolute z-20 w-[28%] h-[28%] rounded-full bg-black/30 pointer-events-none" />
                 )}
@@ -223,10 +325,45 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
         )}
       </div>
 
-      {/* Promotion chooser overlay */}
+      {/* Animated SVG Move Arrows Overlay */}
+      {arrows.length > 0 && (
+        <svg
+          viewBox="0 0 100 100"
+          className="absolute inset-0 z-20 w-full h-full pointer-events-none"
+        >
+          {arrows.map((arrow, i) => {
+            const { d, tip } = buildArrowPath(arrow, orientation);
+            const color = arrow.color ?? '#22D3EE';
+            return (
+              <g key={`${arrow.from}-${arrow.to}-${i}`} opacity="0.94">
+                <motion.path
+                  d={d}
+                  fill="none"
+                  stroke={color}
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  initial={{ pathLength: 0, opacity: 0.4 }}
+                  animate={{ pathLength: 1, opacity: 0.95 }}
+                  transition={{ duration: 0.36, delay: i * 0.05, ease: [0.16, 1, 0.3, 1] }}
+                />
+                <motion.polygon
+                  points="-3.6,-2.7 1.1,0 -3.6,2.7"
+                  fill={color}
+                  transform={`translate(${tip.x} ${tip.y}) rotate(${tip.angle})`}
+                  initial={{ scale: 0, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ duration: 0.16, delay: 0.24 + i * 0.05 }}
+                />
+              </g>
+            );
+          })}
+        </svg>
+      )}
+
       {pendingPromo && (
         <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/65 backdrop-blur-[2px]">
-          <div className="flex items-center gap-2 rounded-2xl bg-[#151418] border border-[#2C2831] p-3 shadow-2xl">
+          <div className="flex items-center gap-2 rounded-2xl bg-[#141416] border border-[#2C2A30] p-3 shadow-2xl">
             {(['q', 'r', 'b', 'n'] as const).map((promo) => (
               <button
                 key={promo}
@@ -235,7 +372,7 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
                   onMove?.(pendingPromo.from, pendingPromo.to, promo);
                   setPendingPromo(null);
                 }}
-                className="w-12 h-12 rounded-xl bg-[#1E1C22] hover:bg-[#AD303C]/30 border border-[#2C2831] p-1.5 transition-colors cursor-pointer"
+                className="w-12 h-12 rounded-xl bg-[#1D1C20] hover:bg-[#AD303C]/30 border border-[#2C2A30] p-1.5 transition-colors cursor-pointer"
                 aria-label={`Promote to ${promo}`}
               >
                 <ChessPiece color={pendingPromo.color} type={promo} />

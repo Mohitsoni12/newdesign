@@ -7,25 +7,28 @@
   --brand-light: #B63643;
   --brand-primary: #AD303C;
   --brand-deep: #9E2834;
+  --brand-bevel: #741B25;
   --brand-soft: rgba(173, 48, 60, 0.16);
-  --brand-border: rgba(182, 54, 67, 0.45);
+  --brand-border: rgba(182, 54, 67, 0.5);
 
-  /* 70-80% matte dark obsidian surfaces */
-  --bg-canvas: #0D0D0F;
-  --bg-surface: #151418;
-  --bg-elevated: #1E1C22;
-  --bg-nav: #100F13;
-  --border-subtle: #2C2831;
+  /* Exact DESIGNSAMPLE.pdf matte obsidian surfaces */
+  --bg-canvas: #0A0A0C;
+  --bg-surface: #141416;
+  --bg-elevated: #1D1C20;
+  --bg-nav: #111113;
+  --border-subtle: #27252B;
 
   /* Text hierarchy */
-  --text-primary: #F7F3F4;
-  --text-secondary: #A39BA0;
-  --text-muted: #766F74;
+  --text-primary: #F8F4F5;
+  --text-secondary: #A69FA4;
+  --text-muted: #70696E;
 
-  /* Reference-inspired warm cream card accent */
-  --card-cream: #F5EBED;
+  /* Warm cream accent matching PDF card headers */
+  --card-cream: #FFF6F7;
+  --card-cream-muted: #EED9DC;
+  --card-cream-bevel: #CDB0B4;
 
-  /* Active board theme variables (dynamically updated by Royal Store / Settings) */
+  /* Active board theme variables (updated live by Royal Store / Settings) */
   --board-light: #F5EFF0;
   --board-dark: #AD303C;
   --board-border: #9E2834;
@@ -66,7 +69,7 @@
   }
 }
 
-/* Signature rose-pink checkerboard band for the Courses header */
+/* Signature DESIGNSAMPLE.pdf checkerboard band in rose-pink */
 .rose-checker-band {
   background-color: var(--brand-primary);
   background-image:
@@ -74,11 +77,87 @@
     linear-gradient(-45deg, var(--brand-deep) 25%, transparent 25%),
     linear-gradient(45deg, transparent 75%, var(--brand-deep) 75%),
     linear-gradient(-45deg, transparent 75%, var(--brand-deep) 75%);
-  background-size: 64px 64px;
-  background-position: 0 0, 0 32px, 32px -32px, -32px 0;
+  background-size: 48px 48px;
+  background-position: 0 0, 0 24px, 24px -24px, -24px 0;
 }
 
-/* Quiet custom scrollbars for horizontal carousels & chat */
+/* Checkered finish progress bar strip matching PDF Unit Map header */
+.checker-bar-fill {
+  background-color: #FFFFFF;
+  background-image:
+    linear-gradient(45deg, #F1D3D6 25%, transparent 25%),
+    linear-gradient(-45deg, #F1D3D6 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #F1D3D6 75%),
+    linear-gradient(-45deg, transparent 75%, #F1D3D6 75%);
+  background-size: 12px 12px;
+  background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+}
+
+/* Tactile 3D beveled buttons straight from DESIGNSAMPLE.pdf */
+.btn-3d-rose {
+  background-color: var(--brand-primary);
+  border-bottom: 4px solid var(--brand-bevel);
+  color: #FFFFFF;
+  transition: transform 90ms ease, filter 120ms ease, border-bottom-width 90ms ease;
+}
+.btn-3d-rose:hover {
+  filter: brightness(1.07);
+}
+.btn-3d-rose:active {
+  transform: translateY(3px);
+  border-bottom-width: 1px;
+}
+
+.btn-3d-green {
+  background-color: #4BB51D;
+  border-bottom: 4px solid #307E0E;
+  color: #FFFFFF;
+  transition: transform 90ms ease, filter 120ms ease, border-bottom-width 90ms ease;
+}
+.btn-3d-green:hover {
+  filter: brightness(1.06);
+}
+.btn-3d-green:active {
+  transform: translateY(3px);
+  border-bottom-width: 1px;
+}
+
+.btn-3d-red {
+  background-color: #D93848;
+  border-bottom: 4px solid #961F2C;
+  color: #FFFFFF;
+  transition: transform 90ms ease, filter 120ms ease, border-bottom-width 90ms ease;
+}
+.btn-3d-red:hover {
+  filter: brightness(1.06);
+}
+.btn-3d-red:active {
+  transform: translateY(3px);
+  border-bottom-width: 1px;
+}
+
+.btn-3d-dark {
+  background-color: #1D1C20;
+  border: 1px solid #2E2B33;
+  border-bottom: 4px solid #100F12;
+  color: var(--text-primary);
+  transition: transform 90ms ease, background-color 120ms ease, border-bottom-width 90ms ease;
+}
+.btn-3d-dark:hover {
+  background-color: #26242B;
+}
+.btn-3d-dark:active {
+  transform: translateY(3px);
+  border-bottom-width: 1px;
+}
+
+/* Feather portrait square edges seamlessly into obsidian canvas */
+.coach-blend {
+  -webkit-mask-image: radial-gradient(ellipse 76% 84% at 50% 48%, #000 58%, transparent 100%);
+  mask-image: radial-gradient(ellipse 76% 84% at 50% 48%, #000 58%, transparent 100%);
+}
+
+/* Quiet custom scrollbars */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -94,7 +173,6 @@
   padding-top: env(safe-area-inset-top, 0px);
 }
 
-/* Subtle crisp piece transition */
 @keyframes soft-pop {
   from {
     opacity: 0;

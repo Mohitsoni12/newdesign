@@ -1,46 +1,67 @@
 import React, { useMemo, useState } from 'react';
-import { Chess } from 'chess.js';
-import {
-  Search,
-  MoreVertical,
-  ChevronLeft,
-  ChevronRight,
-  X,
-  CheckCircle2,
-} from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Search, MoreVertical, Clock } from 'lucide-react';
 import {
   BoardTheme,
   COURSE_ASSETS,
   COURSES,
   CourseItem,
 } from '../data/eliteData';
+import { BoardArrow } from '../data/lessonPathData';
 import { ChessBoard } from './ChessBoard';
+import { CoursePathModal } from './CoursePathModal';
 
 interface CoursesViewProps {
   theme: BoardTheme;
+  soundEnabled: boolean;
   progressMap: Record<string, number>;
-  onCompleteStep: (courseId: string) => void;
+  completedNodeIds: string[];
+  onCompleteNode: (nodeId: string, reward: number) => void;
+  onResetPath: () => void;
 }
 
 const CATEGORIES: Array<{
-  id: 'openings-white' | 'fundamentals' | 'openings-black';
+  id: 'fundamentals' | 'openings-black' | 'openings-white';
   label: string;
   image: string;
 }> = [
-  { id: 'openings-white', label: 'Openings - White', image: COURSE_ASSETS.openingsWhite },
   { id: 'fundamentals', label: 'Fundamentals', image: COURSE_ASSETS.fundamentals },
   { id: 'openings-black', label: 'Openings - Black', image: COURSE_ASSETS.openingsBlack },
+  { id: 'openings-white', label: 'Openings - White', image: COURSE_ASSETS.openingsWhite },
 ];
+
+// Exact 8 radiating cyan arrows from DESIGNSAMPLE.pdf p7 "Learn to play" card
+export const LEARN_TO_PLAY_ARROWS: BoardArrow[] = [
+  { from: 'd4', to: 'd8', color: '#14B8C4', style: 'straight' },
+  { from: 'd4', to: 'd1', color: '#14B8C4', style: 'straight' },
+  { from: 'd4', to: 'a4', color: '#14B8C4', style: 'straight' },
+  { from: 'd4', to: 'h4', color: '#14B8C4', style: 'straight' },
+  { from: 'd4', to: 'a7', color: '#14B8C4', style: 'straight' },
+  { from: 'd4', to: 'g7', color: '#14B8C4', style: 'straight' },
+  { from: 'd4', to: 'a1', color: '#14B8C4', style: 'straight' },
+  { from: 'd4', to: 'g1', color: '#14B8C4', style: 'straight' },
+];
+
+export const LEARN_TO_PLAY_FEN = '8/8/8/8/3N4/8/8/8 w - - 0 1';
+
+const SILVER_DISC_ICON = (
+  <span
+    aria-hidden="true"
+    className="inline-block w-3.5 h-2.5 rounded-full bg-gradient-to-b from-[#EAE6E8] via-[#B4AEB2] to-[#5B565A] shadow-[inset_0_1px_1px_rgba(255,255,255,0.65)] shrink-0"
+  />
+);
 
 export const CoursesView: React.FC<CoursesViewProps> = ({
   theme,
+  soundEnabled,
   progressMap,
-  onCompleteStep,
+  completedNodeIds,
+  onCompleteNode,
+  onResetPath,
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeCourse, setActiveCourse] = useState<CourseItem | null>(null);
-  const [stepIdx, setStepIdx] = useState(0);
+  const [openPathTitle, setOpenPathTitle] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -56,64 +77,39 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
   }, [selectedCategory, searchQuery]);
 
   const sections = useMemo(() => {
-    return CATEGORIES.filter((cat) => filtered.some((c) => c.category === cat.id)).map((cat) => ({
+    return CATEGORIES.filter(
+      (cat) => cat.id === 'fundamentals' || filtered.some((c) => c.category === cat.id),
+    ).map((cat) => ({
       ...cat,
       items: filtered.filter((c) => c.category === cat.id),
     }));
   }, [filtered]);
 
-  const courseFen = useMemo(() => {
-    if (!activeCourse) return new Chess().fen();
-    const game = new Chess();
-    if (activeCourse.category === 'fundamentals' && stepIdx === 0) {
-      return activeCourse.fen;
-    }
-    const baseMoves = activeCourse.sampleMoves;
-    if (activeCourse.category === 'fundamentals') {
-      const g = new Chess(activeCourse.fen);
-      for (let i = 0; i < stepIdx && i < baseMoves.length; i++) {
-        try {
-          g.move(baseMoves[i]);
-        } catch {
-          break;
-        }
-      }
-      return g.fen();
-    }
-    for (let i = 0; i < stepIdx && i < baseMoves.length; i++) {
-      try {
-        game.move(baseMoves[i]);
-      } catch {
-        break;
-      }
-    }
-    return game.fen();
-  }, [activeCourse, stepIdx]);
-
-  const openCourse = (course: CourseItem) => {
-    setActiveCourse(course);
-    setStepIdx(0);
+  const openCoursePath = (course?: CourseItem | string) => {
+    if (typeof course === 'string') setOpenPathTitle(course);
+    else setOpenPathTitle(course ? course.title : 'Learn to play');
   };
 
   return (
     <div className="space-y-6 pb-20 lg:pb-8">
-      {/* Reference-inspired rose-pink checkerboard header band with 3D cream category cards */}
-      <section className="rose-checker-band -mx-4 lg:mx-0 lg:rounded-2xl px-4 pt-5 pb-4 border-b lg:border border-[#9E2834]">
-        <div className="flex items-stretch gap-3 overflow-x-auto no-scrollbar pb-1">
+      {/* Exact DESIGNSAMPLE.pdf p6/p7 full-bleed rose-pink checkerboard header with 3D cream cards */}
+      <section className="rose-checker-band -mx-4 lg:mx-0 lg:rounded-2xl px-3.5 pt-4 lg:pt-5 pb-0 border-b border-[#8C1F2B] overflow-hidden">
+        <div className="flex items-stretch gap-3 overflow-x-auto no-scrollbar">
           {CATEGORIES.map((cat) => {
-            const isActive = selectedCategory === cat.id;
+            const isActive =
+              selectedCategory === cat.id || (selectedCategory === 'all' && cat.id === 'fundamentals');
             return (
               <button
                 key={cat.id}
                 type="button"
                 onClick={() => setSelectedCategory((prev) => (prev === cat.id ? 'all' : cat.id))}
-                className="flex flex-col items-center gap-2 shrink-0 min-w-[116px] flex-1 max-w-[170px] cursor-pointer group focus:outline-none"
+                className="relative flex flex-col items-center shrink-0 min-w-[116px] flex-1 max-w-[180px] pb-3 cursor-pointer group focus:outline-none"
               >
                 <div
-                  className={`w-full aspect-[4/3] rounded-2xl bg-[#F5EBED] overflow-hidden border-2 transition-transform duration-150 group-active:scale-[0.98] ${
+                  className={`w-full aspect-[1.28/1] rounded-2xl overflow-hidden border-2 border-b-[5px] transition-all duration-150 group-active:translate-y-0.5 ${
                     isActive
-                      ? 'border-white shadow-[0_6px_18px_rgba(0,0,0,0.35)]'
-                      : 'border-[#9E2834]/35 opacity-95'
+                      ? 'bg-[#FFF9FA] border-white border-b-[#DFCDD0] shadow-[0_8px_18px_rgba(0,0,0,0.28)]'
+                      : 'bg-[#F2DFE2]/90 border-white/50 border-b-[#C9ACB1] opacity-85 hover:opacity-100'
                   }`}
                 >
                   <img
@@ -124,63 +120,159 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
                   />
                 </div>
                 <span
-                  className={`text-xs font-display font-semibold whitespace-nowrap ${
-                    isActive ? 'text-white underline underline-offset-4' : 'text-[#F5EBED]/95'
+                  className={`mt-2 text-[13px] font-display font-bold whitespace-nowrap tracking-tight ${
+                    isActive ? 'text-[#210A0E]' : 'text-[#2E0E13]/85'
                   }`}
                 >
                   {cat.label}
                 </span>
+                {/* Exact thick dark bottom active underline flush on checker header edge */}
+                {isActive && (
+                  <motion.span
+                    layoutId="course-cat-underline"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className="absolute bottom-0 inset-x-0 h-[4px] bg-[#19080B] rounded-t-full"
+                  />
+                )}
               </button>
             );
           })}
         </div>
       </section>
 
-      {/* Desktop inline search bar */}
+      {/* Desktop Search Bar */}
       <div className="hidden lg:flex items-center justify-between gap-4">
         <div className="relative w-full max-w-md">
-          <Search className="w-4 h-4 text-[#A39BA0] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#A69FA4] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search EliteChess courses"
-            className="w-full h-11 pl-10 pr-4 rounded-xl bg-[#151418] border border-[#2C2831] focus:border-[#B63643] focus:outline-none text-sm text-[#F7F3F4] placeholder:text-[#766F74]"
+            placeholder="Search EliteChess"
+            className="w-full h-11 pl-11 pr-4 rounded-2xl bg-[#141416] border border-[#2C2A30] focus:border-[#C93D4C] focus:outline-none text-sm text-[#F8F4F5] placeholder:text-[#70696E]"
           />
         </div>
         {selectedCategory !== 'all' && (
           <button
             type="button"
             onClick={() => setSelectedCategory('all')}
-            className="text-xs font-medium text-[#B63643] hover:text-[#F7F3F4] cursor-pointer"
+            className="text-xs font-bold text-[#F06B78] hover:text-white cursor-pointer"
           >
             Show all tracks
           </button>
         )}
       </div>
 
-      {/* Section Carousels with Edge-to-Edge Full-Width Square Chessboards */}
-      {sections.length === 0 ? (
-        <div className="rounded-2xl bg-[#151418] border border-[#2C2831] p-8 text-center">
-          <p className="text-sm text-[#A39BA0]">No courses match “{searchQuery}”.</p>
-        </div>
-      ) : (
-        sections.map((section) => (
-          <section key={section.id} className="space-y-3.5">
-            <div className="flex items-center justify-between">
-              <h2 className="font-display text-xl sm:text-2xl font-bold text-[#F7F3F4] tracking-tight">
+      {/* Exact DESIGNSAMPLE.pdf p6/p7 Sections with Borderless Floating Icons & Flush Edge-to-Edge Cards */}
+      {sections.map((section, sIdx) => {
+        const showFundamentalsFeatured =
+          section.id === 'fundamentals' &&
+          (!searchQuery.trim() || 'learn to play'.includes(searchQuery.trim().toLowerCase()));
+
+        return (
+          <motion.section
+            key={section.id}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: sIdx * 0.05, duration: 0.24 }}
+            className="space-y-3"
+          >
+            {/* Section Title Left + Floating Borderless 3D Icon Right (PDF p6/p7) */}
+            <div className="flex items-center justify-between pt-1">
+              <h2 className="font-display text-[22px] sm:text-2xl font-extrabold text-[#FFFFFF] tracking-tight">
                 {section.label}
               </h2>
               <img
                 src={section.image}
                 alt=""
                 aria-hidden="true"
-                className="w-10 h-10 rounded-xl object-cover border border-[#2C2831] bg-[#F5EBED]"
+                className="w-14 h-14 rounded-2xl object-cover drop-shadow-[0_10px_18px_rgba(0,0,0,0.65)] shrink-0"
                 referrerPolicy="no-referrer"
               />
             </div>
 
-            <div className="flex lg:grid lg:grid-cols-4 gap-3.5 overflow-x-auto lg:overflow-visible no-scrollbar snap-x snap-mandatory pb-1">
+            <div className="flex lg:grid lg:grid-cols-4 gap-3 overflow-x-auto lg:overflow-visible no-scrollbar snap-x snap-mandatory pb-1">
+              {/* Featured PDF p7 "Learn to play" card with 8 radiating cyan arrows */}
+              {showFundamentalsFeatured && (
+                <button
+                  type="button"
+                  onClick={() => openCoursePath('Learn to play')}
+                  className="snap-start shrink-0 w-[182px] sm:w-[210px] lg:w-auto text-left rounded-2xl bg-[#141416] border border-[#26242A] hover:border-[#C93D4C]/70 overflow-hidden transition-all active:scale-[0.985] group cursor-pointer flex flex-col"
+                >
+                  <div className="relative w-full aspect-square overflow-hidden">
+                    <ChessBoard
+                      fen={LEARN_TO_PLAY_FEN}
+                      theme={theme}
+                      showCoords={false}
+                      arrows={LEARN_TO_PLAY_ARROWS}
+                      interactive={false}
+                    />
+                    <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-[#0D0D0F]/88 text-[11px] font-clock font-bold text-white shadow">
+                      Elo 400
+                    </span>
+                    <span
+                      className="absolute top-2.5 right-2.5 w-6 h-8 rounded-lg bg-[#DDD8D9]/85 backdrop-blur-[2px] flex items-center justify-center text-[#1B181A]"
+                      aria-hidden="true"
+                    >
+                      <MoreVertical className="w-4 h-4" />
+                    </span>
+                  </div>
+
+                  <div className="p-3.5 space-y-2.5 flex-1 flex flex-col justify-between">
+                    <div>
+                      <h3 className="font-display text-[17px] font-extrabold text-white leading-tight truncate">
+                        Learn to play
+                      </h3>
+                      <div className="flex items-center gap-1.5 text-xs text-[#A69FA4] font-clock mt-2">
+                        {SILVER_DISC_ICON}
+                        <span>{completedNodeIds.length * 10} / 90 exercises</span>
+                      </div>
+                    </div>
+                    <div className="h-3.5 w-full rounded-full bg-[#252328] overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-[#C93D4C] transition-all duration-300"
+                        style={{
+                          width: `${Math.min(100, Math.round((completedNodeIds.length / 8) * 100))}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                </button>
+              )}
+
+              {/* Exact PDF p7 dimmed locked "Coming soon" card */}
+              {showFundamentalsFeatured && (
+                <div className="snap-start shrink-0 w-[182px] sm:w-[210px] lg:w-auto text-left rounded-2xl bg-[#111113] border border-[#222026] overflow-hidden opacity-55 flex flex-col select-none">
+                  <div className="relative w-full aspect-square overflow-hidden grayscale-[35%]">
+                    <ChessBoard
+                      fen="6k1/5ppp/8/8/3N4/8/4P3/6K1 w - - 0 1"
+                      theme={theme}
+                      showCoords={false}
+                      arrows={[{ from: 'd4', to: 'f6', color: '#38BDF8', style: 'knight' }]}
+                      interactive={false}
+                    />
+                    <div className="absolute inset-0 bg-[#1B191E]/55" />
+                    <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-[#0D0D0F]/75 text-[11px] font-clock font-bold text-[#DDD]">
+                      Elo 600
+                    </span>
+                  </div>
+
+                  <div className="p-3.5 space-y-2.5 flex-1 flex flex-col justify-between">
+                    <div>
+                      <h3 className="font-display text-[17px] font-extrabold text-[#9D979B] leading-tight">
+                        Win your first games
+                      </h3>
+                      <div className="flex items-center gap-1.5 text-xs text-[#70696E] mt-2">
+                        <Clock className="w-3.5 h-3.5" />
+                        <span>Coming soon</span>
+                      </div>
+                    </div>
+                    <div className="h-3.5 w-full rounded-full bg-[#1C1B1F]" />
+                  </div>
+                </div>
+              )}
+
+              {/* Regular Course Cards matching PDF p6/p7 */}
               {section.items.map((course) => {
                 const done = progressMap[course.id] ?? 0;
                 const pct = Math.min(100, Math.round((done / course.totalExercises) * 100));
@@ -189,10 +281,9 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
                   <button
                     key={course.id}
                     type="button"
-                    onClick={() => openCourse(course)}
-                    className="snap-start shrink-0 w-[200px] sm:w-[220px] lg:w-auto text-left rounded-2xl bg-[#151418] border border-[#2C2831] hover:border-[#B63643]/60 overflow-hidden transition-colors group cursor-pointer flex flex-col"
+                    onClick={() => openCoursePath(course)}
+                    className="snap-start shrink-0 w-[182px] sm:w-[210px] lg:w-auto text-left rounded-2xl bg-[#141416] border border-[#26242A] hover:border-[#C93D4C]/70 overflow-hidden transition-all active:scale-[0.985] group cursor-pointer flex flex-col"
                   >
-                    {/* Edge-to-edge full-card-width square chessboard */}
                     <div className="relative w-full aspect-square overflow-hidden">
                       <ChessBoard
                         fen={course.fen}
@@ -201,31 +292,33 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
                         showCoords={false}
                         interactive={false}
                       />
+                      <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-[#0D0D0F]/86 text-[11px] font-clock font-bold text-white shadow">
+                        {course.eloTag}
+                      </span>
                       <span
-                        className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-[#0D0D0F]/70 backdrop-blur-[2px] flex items-center justify-center text-[#F5EBED]"
+                        className="absolute top-2.5 right-2.5 w-6 h-8 rounded-lg bg-[#DDD8D9]/85 backdrop-blur-[2px] flex items-center justify-center text-[#1B181A]"
                         aria-hidden="true"
                       >
-                        <MoreVertical className="w-3.5 h-3.5" />
-                      </span>
-                      <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-[#0D0D0F]/80 text-[11px] font-clock font-semibold text-[#F5EBED]">
-                        {course.eloTag}
+                        <MoreVertical className="w-4 h-4" />
                       </span>
                     </div>
 
-                    {/* Dark card footer matching reference proportion */}
-                    <div className="p-3.5 space-y-2 flex-1 flex flex-col justify-between">
+                    <div className="p-3.5 space-y-2.5 flex-1 flex flex-col justify-between">
                       <div>
-                        <h3 className="font-display text-base font-bold text-[#F7F3F4] truncate group-hover:text-white">
+                        <h3 className="font-display text-[17px] font-extrabold text-white truncate leading-tight">
                           {course.title}
                         </h3>
-                        <div className="text-xs text-[#A39BA0] font-clock mt-1">
-                          {done} / {course.totalExercises} exercises
+                        <div className="flex items-center gap-1.5 text-xs text-[#A69FA4] font-clock mt-2">
+                          {SILVER_DISC_ICON}
+                          <span>
+                            {done} / {course.totalExercises} exercises
+                          </span>
                         </div>
                       </div>
-                      <div className="h-2 w-full rounded-full bg-[#242129] overflow-hidden">
+                      <div className="h-3.5 w-full rounded-full bg-[#252328] overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-[#B63643] transition-all duration-200"
-                          style={{ width: `${Math.max(done > 0 ? 6 : 0, pct)}%` }}
+                          className="h-full rounded-full bg-[#C93D4C] transition-all duration-300"
+                          style={{ width: `${Math.max(done > 0 ? 8 : 0, pct)}%` }}
                         />
                       </div>
                     </div>
@@ -233,110 +326,35 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
                 );
               })}
             </div>
-          </section>
-        ))
-      )}
+          </motion.section>
+        );
+      })}
 
-      {/* Mobile Floating Search Pill right above the 5-tab Bottom Navbar */}
-      <div className="lg:hidden fixed inset-x-3 bottom-[78px] z-30 safe-pb">
+      {/* Exact DESIGNSAMPLE.pdf p6/p7 Floating Translucent Search Pill right above 5-Tab Dock */}
+      <div className="lg:hidden fixed inset-x-3 bottom-[84px] z-30 safe-pb">
         <div className="relative">
-          <Search className="w-4 h-4 text-[#A39BA0] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#A69FA4] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search EliteChess"
-            className="w-full h-12 pl-11 pr-4 rounded-2xl bg-[#1E1C22]/95 backdrop-blur-md border border-[#2C2831] focus:border-[#B63643] focus:outline-none text-sm text-[#F7F3F4] placeholder:text-[#A39BA0] shadow-[0_8px_24px_rgba(0,0,0,0.55)]"
+            className="w-full h-12 pl-11 pr-4 rounded-2xl bg-[#161519]/95 backdrop-blur-md border border-[#2C2A30] focus:border-[#C93D4C] focus:outline-none text-[15px] text-white placeholder:text-[#969094] shadow-[0_10px_28px_rgba(0,0,0,0.6)]"
           />
         </div>
       </div>
 
-      {/* Interactive Course / Opening Explorer Modal */}
-      {activeCourse && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm sm:p-4">
-          <div className="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl bg-[#151418] border border-[#2C2831] overflow-hidden animate-soft-pop safe-pb">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-[#2C2831]">
-              <div className="min-w-0">
-                <h3 className="font-display font-bold text-base text-[#F7F3F4] truncate">
-                  {activeCourse.title}
-                </h3>
-                <div className="text-xs text-[#A39BA0]">{activeCourse.subtitle}</div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActiveCourse(null)}
-                className="p-2 text-[#A39BA0] hover:text-white cursor-pointer"
-                aria-label="Close course"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="w-full">
-              <ChessBoard
-                fen={courseFen}
-                theme={theme}
-                orientation={activeCourse.category === 'openings-black' ? 'b' : 'w'}
-                interactive={false}
-              />
-            </div>
-
-            <div className="p-4 space-y-3.5">
-              <p className="text-xs text-[#A39BA0] leading-relaxed">{activeCourse.lessonTip}</p>
-
-              {/* Step move rail */}
-              <div className="flex flex-wrap gap-1.5 font-clock text-xs">
-                {activeCourse.sampleMoves.map((mv, i) => (
-                  <button
-                    key={`${mv}-${i}`}
-                    type="button"
-                    onClick={() => setStepIdx(i + 1)}
-                    className={`px-2 py-1 rounded-md cursor-pointer transition-colors ${
-                      stepIdx === i + 1
-                        ? 'bg-[#AD303C] text-white'
-                        : 'bg-[#1E1C22] text-[#A39BA0] hover:text-white'
-                    }`}
-                  >
-                    {mv}
-                  </button>
-                ))}
-              </div>
-
-              <div className="flex items-center gap-2 pt-1">
-                <button
-                  type="button"
-                  disabled={stepIdx === 0}
-                  onClick={() => setStepIdx((s) => Math.max(0, s - 1))}
-                  className="p-3 rounded-xl bg-[#1E1C22] hover:bg-[#2C2831] disabled:opacity-40 text-white cursor-pointer"
-                  aria-label="Previous move"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  disabled={stepIdx >= activeCourse.sampleMoves.length}
-                  onClick={() => setStepIdx((s) => Math.min(activeCourse.sampleMoves.length, s + 1))}
-                  className="p-3 rounded-xl bg-[#1E1C22] hover:bg-[#2C2831] disabled:opacity-40 text-white cursor-pointer"
-                  aria-label="Next move"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onCompleteStep(activeCourse.id);
-                    setActiveCourse(null);
-                  }}
-                  className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl bg-[#AD303C] hover:bg-[#B63643] text-sm font-semibold text-white cursor-pointer"
-                >
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>Complete Drill (+25)</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Full PDF-Style Winding Unit Map + Guided Lesson Player */}
+      <CoursePathModal
+        open={openPathTitle !== null}
+        courseTitle={openPathTitle ?? 'Learn to play'}
+        theme={theme}
+        soundEnabled={soundEnabled}
+        completedNodeIds={completedNodeIds}
+        onClose={() => setOpenPathTitle(null)}
+        onCompleteNode={onCompleteNode}
+        onResetPath={onResetPath}
+      />
     </div>
   );
 };

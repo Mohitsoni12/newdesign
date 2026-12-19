@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Check, Trophy } from 'lucide-react';
+import { Check, Trophy, Coins } from 'lucide-react';
 import {
   CLASS_META,
   CLASS_ORDER,
@@ -7,9 +7,11 @@ import {
   PlayerClass,
   SUNDAY_STANDINGS,
 } from '../data/eliteData';
+import { ChibiCoach } from './ChibiCoach';
 
 interface TournamentViewProps {
   playerClass: PlayerClass;
+  balance: number;
   registered: boolean;
   onToggleRegister: () => void;
 }
@@ -34,6 +36,7 @@ function getNextSundayCountdown(): string {
 
 export const TournamentView: React.FC<TournamentViewProps> = ({
   playerClass,
+  balance,
   registered,
   onToggleRegister,
 }) => {
@@ -45,43 +48,57 @@ export const TournamentView: React.FC<TournamentViewProps> = ({
   }, []);
 
   return (
-    <div className="space-y-6 pb-8">
-      {/* Sunday Promotion Cup Hero */}
-      <section className="rounded-2xl bg-[#151418] border border-[#2C2831] p-5 sm:p-6">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+    <div className="space-y-5 pb-8 max-w-4xl mx-auto">
+      {/* Top title row matching PDF tab headers */}
+      <div className="flex items-center justify-between pt-1">
+        <h1 className="font-display text-[26px] font-extrabold text-white tracking-tight">
+          Tournament
+        </h1>
+        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#161519] border border-[#2C2A30] font-clock text-sm font-extrabold text-white">
+          <Coins className="w-4 h-4 text-[#F06B78]" />
+          <span>{balance.toLocaleString()}</span>
+        </div>
+      </div>
+
+      {/* Rose-Checker Sunday Promotion Cup Hero */}
+      <section className="rounded-3xl bg-[#141416] border-[1.5px] border-[#C93D4C]/65 overflow-hidden">
+        <div className="rose-checker-band px-5 py-3 border-b border-[#8C1F2B] flex items-center justify-between">
+          <span className="text-xs font-extrabold uppercase tracking-wider text-[#26090D]">
+            Weekly Class Arena
+          </span>
+          <span className="font-clock text-xs font-extrabold text-[#26090D]">
+            Sunday 19:00
+          </span>
+        </div>
+        <div className="p-5 flex flex-col sm:flex-row sm:items-center gap-5">
           <img
             src={COURSE_ASSETS.trophyCrest}
             alt="Sunday Class Promotion Cup Trophy"
-            className="w-24 h-24 rounded-2xl object-cover border border-[#2C2831] shrink-0"
+            className="w-20 h-20 rounded-2xl object-cover border border-[#2C2A30] shrink-0"
             referrerPolicy="no-referrer"
           />
-          <div className="flex-1 space-y-2">
-            <div className="text-xs text-[#A39BA0]">
-              Weekly Arena <span aria-hidden="true">·</span> Sunday 19:00
-            </div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#F7F3F4]">
+          <div className="flex-1 space-y-1.5">
+            <h2 className="font-display text-2xl font-extrabold text-white">
               Sunday Promotion Cup
-            </h1>
+            </h2>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-              <span className="text-[#A39BA0]">
-                Starts in <strong className="font-clock text-[#F5EBED]">{countdown}</strong>
+              <span className="text-[#A69FA4]">
+                Starts in <strong className="font-clock text-white">{countdown}</strong>
               </span>
-              <span className="text-xs text-[#766F74]">Your tier: {playerClass}</span>
+              <span className="text-xs font-bold text-[#F06B78]">Your tier: {playerClass}</span>
             </div>
           </div>
 
           <button
             type="button"
             onClick={onToggleRegister}
-            className={`px-5 py-3 rounded-xl text-sm font-semibold transition-colors cursor-pointer shrink-0 flex items-center justify-center gap-2 min-h-[46px] ${
-              registered
-                ? 'bg-[#1E1C22] border border-[#B63643] text-[#F5EBED]'
-                : 'bg-[#AD303C] hover:bg-[#B63643] text-white'
+            className={`px-6 py-3.5 rounded-2xl text-sm font-extrabold cursor-pointer shrink-0 flex items-center justify-center gap-2 min-h-[50px] ${
+              registered ? 'btn-3d-green' : 'btn-3d-rose'
             }`}
           >
             {registered ? (
               <>
-                <Check className="w-4 h-4" />
+                <Check className="w-4 h-4" strokeWidth={3} />
                 <span>Checked In</span>
               </>
             ) : (
@@ -94,9 +111,21 @@ export const TournamentView: React.FC<TournamentViewProps> = ({
         </div>
       </section>
 
+      <ChibiCoach
+        variant="side"
+        size="sm"
+        mood={registered ? 'happy' : 'thinking'}
+        text={
+          registered
+            ? `You are locked in for Sunday. Keep your openings sharp to climb past ${playerClass}.`
+            : `Check in early—Sunday is your weekly shot to promote up the Class ladder.`
+        }
+        highlight={registered ? playerClass : 'Class ladder'}
+      />
+
       {/* Class D -> Elite Ladder */}
       <section className="space-y-3">
-        <h2 className="font-display text-lg font-semibold text-[#F7F3F4]">Class Ladder</h2>
+        <h2 className="font-display text-lg font-extrabold text-white">Class Ladder</h2>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
           {CLASS_ORDER.map((tier) => {
             const meta = CLASS_META[tier];
@@ -104,64 +133,62 @@ export const TournamentView: React.FC<TournamentViewProps> = ({
             return (
               <div
                 key={tier}
-                className={`rounded-2xl p-3.5 border transition-colors ${
+                className={`rounded-2xl p-3.5 border-[1.5px] transition-colors ${
                   isCurrent
-                    ? 'bg-[#AD303C]/18 border-[#B63643]'
-                    : 'bg-[#151418] border-[#2C2831]'
+                    ? 'bg-[#1D1216] border-[#C93D4C]'
+                    : 'bg-[#141416] border-[#26242A]'
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-display font-bold text-sm" style={{ color: meta.color }}>
+                  <span className="font-display font-extrabold text-sm" style={{ color: meta.color }}>
                     {tier}
                   </span>
                   {isCurrent && (
-                    <span className="text-[11px] font-medium text-[#F5EBED]">You</span>
+                    <span className="text-[10px] font-extrabold text-[#F06B78]">YOU</span>
                   )}
                 </div>
-                <div className="text-xs text-[#A39BA0] font-clock mt-2">{meta.range}</div>
-                <div className="text-[11px] text-[#766F74] mt-0.5">{meta.hourlyBonus}</div>
+                <div className="text-xs text-[#A69FA4] font-clock mt-2">{meta.range}</div>
+                <div className="text-[11px] text-[#70696E] mt-0.5">{meta.hourlyBonus}</div>
               </div>
             );
           })}
         </div>
       </section>
 
-      {/* Current Standings Table */}
-      <section className="rounded-2xl bg-[#151418] border border-[#2C2831] overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-[#2C2831] flex items-center justify-between">
-          <h2 className="font-display text-lg font-semibold text-[#F7F3F4]">Top Standings</h2>
-          <span className="text-xs text-[#766F74]">Last Sunday</span>
+      {/* Current Standings Table styled with PDF left-edge accents */}
+      <section className="rounded-2xl bg-[#141416] border border-[#26242A] overflow-hidden">
+        <div className="px-5 py-3.5 border-b border-[#26242A] flex items-center justify-between">
+          <h2 className="font-display text-lg font-extrabold text-white">Top Standings</h2>
+          <span className="text-xs text-[#70696E]">Last Sunday</span>
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="border-b border-[#2C2831] text-xs text-[#766F74]">
-                <th className="py-2.5 px-5 font-medium">Rank</th>
-                <th className="py-2.5 px-3 font-medium">Player</th>
-                <th className="py-2.5 px-3 font-medium">Class</th>
-                <th className="py-2.5 px-3 font-medium text-right">Rating</th>
-                <th className="py-2.5 px-5 font-medium text-right">Points</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#2C2831]/60">
-              {SUNDAY_STANDINGS.map((row) => (
-                <tr key={row.player} className="hover:bg-[#1E1C22]/50 transition-colors">
-                  <td className="py-3 px-5 font-clock text-[#A39BA0]">#{row.rank}</td>
-                  <td className="py-3 px-3 font-medium text-[#F7F3F4]">{row.player}</td>
-                  <td
-                    className="py-3 px-3 text-xs font-semibold"
-                    style={{ color: CLASS_META[row.tier].color }}
-                  >
-                    {row.tier}
-                  </td>
-                  <td className="py-3 px-3 font-clock text-right text-[#A39BA0]">{row.rating}</td>
-                  <td className="py-3 px-5 font-clock text-right font-semibold text-[#F5EBED]">
-                    {row.points}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="divide-y divide-[#222026]">
+          {SUNDAY_STANDINGS.map((row) => (
+            <div
+              key={row.player}
+              className="relative px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-[#1A191F] transition-colors"
+            >
+              <span
+                aria-hidden="true"
+                className="absolute left-0 inset-y-2.5 w-[3px] rounded-r-full"
+                style={{ backgroundColor: CLASS_META[row.tier].color }}
+              />
+              <div className="flex items-center gap-3.5 min-w-0">
+                <span className="font-clock text-sm font-extrabold text-[#A69FA4] w-7">
+                  #{row.rank}
+                </span>
+                <div className="min-w-0">
+                  <div className="font-display font-bold text-white truncate">{row.player}</div>
+                  <div className="text-[11px] font-bold" style={{ color: CLASS_META[row.tier].color }}>
+                    {row.tier} · <span className="font-clock text-[#70696E]">{row.rating}</span>
+                  </div>
+                </div>
+              </div>
+              <div className="text-right shrink-0">
+                <div className="font-clock text-base font-extrabold text-white">{row.points} pts</div>
+                <div className="text-[11px] text-[#70696E]">{row.wins} wins</div>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
     </div>

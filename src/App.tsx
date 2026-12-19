@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { MotionConfig, motion, AnimatePresence } from 'framer-motion';
 import {
   BookOpen,
   Dumbbell,
@@ -38,6 +39,7 @@ interface SavedState {
   activeThemeId: string;
   unlockedThemes: string[];
   courseProgress: Record<string, number>;
+  completedNodeIds: string[];
   solvedPuzzles: string[];
   empireTiles: EmpireTile[];
   tournamentRegistered: boolean;
@@ -64,6 +66,7 @@ const DEFAULT_STATE: SavedState = {
     'center-control': 6,
     sicilian: 3,
   },
+  completedNodeIds: [],
   solvedPuzzles: ['puz-scholars'],
   empireTiles: INITIAL_EMPIRE_TILES,
   tournamentRegistered: false,
@@ -159,17 +162,26 @@ export default function App() {
     }));
   };
 
-  const handleCompleteCourseStep = (courseId: string) => {
+  const handleCompleteNode = (nodeId: string, reward: number) => {
+    setState((prev) => {
+      const alreadyDone = prev.completedNodeIds.includes(nodeId);
+      return {
+        ...prev,
+        balance: alreadyDone ? prev.balance : prev.balance + reward,
+        completedNodeIds: alreadyDone
+          ? prev.completedNodeIds
+          : [...prev.completedNodeIds, nodeId],
+      };
+    });
+    notify(`Lesson completed · +${reward} $CHESS`);
+  };
+
+  const handleResetPath = () => {
     setState((prev) => ({
       ...prev,
-      balance: prev.balance + 25,
-      courseProgress: {
-        ...prev.courseProgress,
-        [courseId]: (prev.courseProgress[courseId] ?? 0) + 1,
-      },
+      completedNodeIds: [],
     }));
-    playChessSound('win', state.soundEnabled);
-    notify('Course drill completed · +25 $CHESS');
+    notify('Course path reset to start');
   };
 
   const handleSolvePuzzle = (puzzleId: string, reward: number) => {
@@ -256,210 +268,249 @@ export default function App() {
     notify('Local account data cleared');
   };
 
+  // On mobile, DESIGNSAMPLE.pdf lets Courses, Train, Chat & Tournament own the full top edge cleanly
+  const showMobileHeader = activeTab === 'home';
+
   return (
-    <div className="min-h-dvh bg-[#0D0D0F] text-[#F7F3F4] flex flex-col">
-      {/* Top Bar — Clean 3-Zone Contract on Desktop & Slim Header on Mobile */}
-      <header className="sticky top-0 z-30 h-14 bg-[#100F13]/95 backdrop-blur-md border-b border-[#2C2831]/80 safe-pt">
-        <div className="max-w-7xl mx-auto h-full px-4 flex items-center justify-between gap-4 lg:gap-8">
-          {/* Zone 1: Single wordmark */}
-          <button
-            type="button"
-            onClick={() => handleSelectTab('home')}
-            className="font-display text-lg font-extrabold tracking-tight text-[#F7F3F4] whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            Elite<span className="text-[#B63643]">Chess</span>
-          </button>
-
-          {/* Zone 2: Desktop single-line nav links */}
-          <nav className="hidden lg:flex items-center gap-7" aria-label="Primary Navigation">
-            {NAV_ITEMS.map((item) => {
-              const active = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleSelectTab(item.id)}
-                  className={`text-sm font-medium whitespace-nowrap shrink-0 py-1.5 border-b-2 transition-colors cursor-pointer ${
-                    active
-                      ? 'border-[#B63643] text-white'
-                      : 'border-transparent text-[#A39BA0] hover:text-white'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </nav>
-
-          {/* Zone 3: Balance / Store & Profile */}
-          <div className="flex items-center gap-2 shrink-0">
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-dvh bg-[#0A0A0C] text-[#F8F4F5] flex flex-col">
+        {/* Desktop Header always visible; Mobile Header only on Home so PDF screens sit flush at top */}
+        <header
+          className={`${
+            showMobileHeader ? 'block' : 'hidden lg:block'
+          } sticky top-0 z-30 h-14 bg-[#0A0A0C]/95 backdrop-blur-md border-b border-[#222026] safe-pt`}
+        >
+          <div className="max-w-7xl mx-auto h-full px-4 flex items-center justify-between gap-4 lg:gap-8">
             <button
               type="button"
-              onClick={() => setOpenDrawer('store')}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#151418] hover:bg-[#1E1C22] border border-[#2C2831] text-xs font-clock font-semibold text-[#F5EBED] whitespace-nowrap cursor-pointer min-h-[36px]"
-              aria-label="Open Royal Store"
+              onClick={() => handleSelectTab('home')}
+              className="font-display text-lg font-extrabold tracking-tight text-[#F8F4F5] whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Coins className="w-3.5 h-3.5 text-[#B63643]" />
-              <span>{state.balance.toLocaleString()}</span>
+              Elite<span className="text-[#D44452]">Chess</span>
             </button>
-            <button
-              type="button"
-              onClick={() => setOpenDrawer('profile')}
-              className="w-9 h-9 rounded-xl bg-[#151418] hover:bg-[#1E1C22] border border-[#2C2831] flex items-center justify-center text-[#F7F3F4] cursor-pointer"
-              aria-label="Open profile and settings"
-            >
-              <User className="w-4 h-4" />
-            </button>
+
+            <nav className="hidden lg:flex items-center gap-7" aria-label="Primary Navigation">
+              {NAV_ITEMS.map((item) => {
+                const active = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleSelectTab(item.id)}
+                    className={`text-sm font-semibold whitespace-nowrap shrink-0 py-1.5 border-b-2 transition-colors cursor-pointer ${
+                      active
+                        ? 'border-[#B63643] text-white'
+                        : 'border-transparent text-[#A69FA4] hover:text-white'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </nav>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setOpenDrawer('store')}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#141416] hover:bg-[#1D1C20] border border-[#2C2A30] text-xs font-clock font-bold text-[#F5EBED] whitespace-nowrap cursor-pointer min-h-[36px]"
+                aria-label="Open Royal Store"
+              >
+                <Coins className="w-3.5 h-3.5 text-[#E85867]" />
+                <span>{state.balance.toLocaleString()}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setOpenDrawer('profile')}
+                className="w-9 h-9 rounded-xl bg-[#141416] hover:bg-[#1D1C20] border border-[#2C2A30] flex items-center justify-center text-[#F8F4F5] cursor-pointer"
+                aria-label="Open profile and settings"
+              >
+                <User className="w-4 h-4" />
+              </button>
+            </div>
           </div>
-        </div>
-      </header>
+        </header>
 
-      {/* Main Responsive Canvas */}
-      <main
-        className={`flex-1 w-full max-w-7xl mx-auto px-4 ${
-          activeTab === 'courses' ? 'pt-0 lg:pt-6' : 'pt-5 lg:pt-6'
-        } pb-[76px] lg:pb-8`}
-      >
-        {activeTab === 'home' && (
-          <HomeView
-            activeTheme={activeTheme}
-            streak={state.streak}
-            balance={state.balance}
-            recentMatches={state.recentMatches}
-            onPlayQuick={handlePlayQuick}
-            onNavigate={handleSelectTab}
-            onOpenEmpire={() => setOpenDrawer('empire')}
-            onOpenStore={() => setOpenDrawer('store')}
-          />
+        {/* Main Responsive Canvas */}
+        <main
+          className={`flex-1 w-full max-w-7xl mx-auto px-4 ${
+            activeTab === 'courses' ? 'pt-0 lg:pt-6' : 'pt-4 lg:pt-6'
+          } pb-[84px] lg:pb-8 safe-pt`}
+        >
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeTab}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+            >
+              {activeTab === 'home' && (
+                <HomeView
+                  activeTheme={activeTheme}
+                  streak={state.streak}
+                  balance={state.balance}
+                  recentMatches={state.recentMatches}
+                  onPlayQuick={handlePlayQuick}
+                  onNavigate={handleSelectTab}
+                  onOpenEmpire={() => setOpenDrawer('empire')}
+                  onOpenStore={() => setOpenDrawer('store')}
+                  onOpenProfile={() => setOpenDrawer('profile')}
+                />
+              )}
+
+              {activeTab === 'courses' && (
+                <CoursesView
+                  theme={activeTheme}
+                  soundEnabled={state.soundEnabled}
+                  progressMap={state.courseProgress}
+                  completedNodeIds={state.completedNodeIds}
+                  onCompleteNode={handleCompleteNode}
+                  onResetPath={handleResetPath}
+                />
+              )}
+
+              {activeTab === 'train' && (
+                <TrainView
+                  theme={activeTheme}
+                  balance={state.balance}
+                  soundEnabled={state.soundEnabled}
+                  solvedIds={state.solvedPuzzles}
+                  onSolvePuzzle={handleSolvePuzzle}
+                  onChallengeBot={(bot) => handlePlayQuick(bot)}
+                />
+              )}
+
+              {activeTab === 'chat' && (
+                <ChatView
+                  playerClass={playerClass}
+                  balance={state.balance}
+                  messages={state.chatMessages}
+                  blockedUsers={state.blockedUsers}
+                  onSendMessage={handleSendMessage}
+                  onBlockUser={handleBlockUser}
+                  onReportMessage={() => {}}
+                />
+              )}
+
+              {activeTab === 'tournament' && (
+                <TournamentView
+                  playerClass={playerClass}
+                  balance={state.balance}
+                  registered={state.tournamentRegistered}
+                  onToggleRegister={() => {
+                    setState((prev) => ({
+                      ...prev,
+                      tournamentRegistered: !prev.tournamentRegistered,
+                    }));
+                    playChessSound('tap', state.soundEnabled);
+                    notify(
+                      state.tournamentRegistered
+                        ? 'Removed from Sunday Cup'
+                        : 'Checked in for Sunday Promotion Cup',
+                    );
+                  }}
+                />
+              )}
+            </motion.div>
+          </AnimatePresence>
+        </main>
+
+        {/* Exact DESIGNSAMPLE.pdf Rounded 5-Tab Mobile Bottom Dock */}
+        {!playingBot && (
+          <nav
+            className="lg:hidden fixed bottom-0 inset-x-0 z-40 rounded-t-2xl bg-[#111113]/98 backdrop-blur-md border-t border-x border-[#26242A] px-2 pt-2 pb-2 safe-pb shadow-[0_-10px_28px_rgba(0,0,0,0.65)]"
+            aria-label="Mobile Navigation"
+          >
+            <div className="grid grid-cols-5 items-center gap-1">
+              {NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
+                const active = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleSelectTab(item.id)}
+                    className={`relative flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl transition-colors min-h-[54px] cursor-pointer ${
+                      active ? 'text-[#F06B78]' : 'text-[#847E83] hover:text-[#F8F4F5]'
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="active-footer-pill"
+                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                        className="absolute inset-0 rounded-xl bg-[#AD303C]/14 border-[1.5px] border-[#C93D4C]"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <Icon className="relative z-10 w-[21px] h-[21px]" />
+                    <span className="relative z-10 text-[10.5px] font-bold tracking-tight whitespace-nowrap leading-none">
+                      {item.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
         )}
 
-        {activeTab === 'courses' && (
-          <CoursesView
-            theme={activeTheme}
-            progressMap={state.courseProgress}
-            onCompleteStep={handleCompleteCourseStep}
-          />
-        )}
-
-        {activeTab === 'train' && (
-          <TrainView
+        {/* Active Play Arena */}
+        {playingBot && (
+          <PlayArena
+            bot={playingBot}
             theme={activeTheme}
             soundEnabled={state.soundEnabled}
-            solvedIds={state.solvedPuzzles}
-            onSolvePuzzle={handleSolvePuzzle}
-            onChallengeBot={(bot) => handlePlayQuick(bot)}
+            onExit={() => setPlayingBot(null)}
+            onFinishGame={handleFinishGame}
           />
         )}
 
-        {activeTab === 'chat' && (
-          <ChatView
-            playerClass={playerClass}
-            messages={state.chatMessages}
-            blockedUsers={state.blockedUsers}
-            onSendMessage={handleSendMessage}
-            onBlockUser={handleBlockUser}
-            onReportMessage={() => {}}
-          />
-        )}
-
-        {activeTab === 'tournament' && (
-          <TournamentView
-            playerClass={playerClass}
-            registered={state.tournamentRegistered}
-            onToggleRegister={() => {
-              setState((prev) => ({
-                ...prev,
-                tournamentRegistered: !prev.tournamentRegistered,
-              }));
-              playChessSound('tap', state.soundEnabled);
-              notify(
-                state.tournamentRegistered
-                  ? 'Removed from Sunday Cup'
-                  : 'Checked in for Sunday Promotion Cup',
-              );
-            }}
-          />
-        )}
-      </main>
-
-      {/* Confirmed 5-Tab Mobile Bottom Navbar (Auto-hidden during live play) */}
-      {!playingBot && (
-        <nav
-          className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#100F13]/95 backdrop-blur-md border-t border-[#2C2831] px-2 pt-1.5 pb-1.5 safe-pb"
-          aria-label="Mobile Navigation"
-        >
-          <div className="grid grid-cols-5 items-center gap-1">
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const active = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleSelectTab(item.id)}
-                  className={`flex flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-xl border transition-all min-h-[52px] cursor-pointer ${
-                    active
-                      ? 'bg-[#AD303C]/18 border-[#B63643] text-[#F5EBED]'
-                      : 'bg-transparent border-transparent text-[#8F878C] hover:text-[#F7F3F4]'
-                  }`}
-                >
-                  <Icon className="w-5 h-5" />
-                  <span className="text-[10px] font-semibold tracking-tight whitespace-nowrap leading-none">
-                    {item.label}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </nav>
-      )}
-
-      {/* Active Play Arena (Full Screen, hides bottom nav) */}
-      {playingBot && (
-        <PlayArena
-          bot={playingBot}
-          theme={activeTheme}
-          soundEnabled={state.soundEnabled}
-          onExit={() => setPlayingBot(null)}
-          onFinishGame={handleFinishGame}
+        {/* Royal Store, Chess Empire & Profile Drawers */}
+        <StoreDrawer
+          open={openDrawer === 'store'}
+          balance={state.balance}
+          unlockedThemes={state.unlockedThemes}
+          activeThemeId={state.activeThemeId}
+          onClose={() => setOpenDrawer(null)}
+          onSelectTheme={handleSelectTheme}
         />
-      )}
 
-      {/* Royal Store, Chess Empire & Profile Drawers */}
-      <StoreDrawer
-        open={openDrawer === 'store'}
-        balance={state.balance}
-        unlockedThemes={state.unlockedThemes}
-        activeThemeId={state.activeThemeId}
-        onClose={() => setOpenDrawer(null)}
-        onSelectTheme={handleSelectTheme}
-      />
+        <EmpireDrawer
+          open={openDrawer === 'empire'}
+          balance={state.balance}
+          tiles={state.empireTiles}
+          onClose={() => setOpenDrawer(null)}
+          onUpgradeTile={handleUpgradeTile}
+        />
 
-      <EmpireDrawer
-        open={openDrawer === 'empire'}
-        balance={state.balance}
-        tiles={state.empireTiles}
-        onClose={() => setOpenDrawer(null)}
-        onUpgradeTile={handleUpgradeTile}
-      />
+        <ProfileDrawer
+          open={openDrawer === 'profile'}
+          playerClass={playerClass}
+          streak={state.streak}
+          balance={state.balance}
+          soundEnabled={state.soundEnabled}
+          onToggleSound={() =>
+            setState((prev) => ({ ...prev, soundEnabled: !prev.soundEnabled }))
+          }
+          onClose={() => setOpenDrawer(null)}
+          onResetAccount={handleResetAccount}
+        />
 
-      <ProfileDrawer
-        open={openDrawer === 'profile'}
-        playerClass={playerClass}
-        soundEnabled={state.soundEnabled}
-        onToggleSound={() =>
-          setState((prev) => ({ ...prev, soundEnabled: !prev.soundEnabled }))
-        }
-        onClose={() => setOpenDrawer(null)}
-        onResetAccount={handleResetAccount}
-      />
-
-      {/* Quiet Toast Feedback */}
-      {toast && (
-        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-[#1E1C22] border border-[#B63643] text-xs font-medium text-[#F5EBED] shadow-xl whitespace-nowrap animate-soft-pop">
-          {toast}
-        </div>
-      )}
-    </div>
+        {/* Quiet Toast Feedback */}
+        <AnimatePresence>
+          {toast && (
+            <motion.div
+              initial={{ opacity: 0, y: -10, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.18 }}
+              className="fixed top-4 lg:top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-[#1D1C20] border border-[#C93D4C] text-xs font-semibold text-[#F8F4F5] shadow-2xl whitespace-nowrap"
+            >
+              {toast}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </MotionConfig>
   );
 }
