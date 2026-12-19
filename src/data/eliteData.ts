@@ -93,7 +93,7 @@ export const BOARD_THEMES: BoardTheme[] = [
 
 export interface CourseItem {
   id: string;
-  category: 'openings-white' | 'fundamentals' | 'openings-black';
+  category: 'openings-white' | 'fundamentals' | 'openings-black' | 'counters';
   title: string;
   subtitle: string;
   totalExercises: number;
@@ -243,6 +243,39 @@ export const COURSES: CourseItem[] = [
     fen: 'rnbqkb1r/pppppp1p/5np1/8/2PP4/2N5/PP2PPPP/R1BQKBNR b KQkq - 1 3',
     sampleMoves: ['d4', 'Nf6', 'c4', 'g6', 'Nc3', 'Bg7', 'e4', 'd6', 'Nf3', 'O-O'],
     lessonTip: 'Fianchetto the dark-squared bishop, castle fast, then launch a timely e5 or c5 break.',
+  },
+  {
+    id: 'anti-sicilian',
+    category: 'counters',
+    title: 'vs. Sicilian Defense',
+    subtitle: 'Sidestep theory with Bb5 & c3',
+    totalExercises: 34,
+    eloTag: 'Elo 950+',
+    fen: 'rnbqkbnr/pp2pppp/3p4/1Bp5/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 1 3',
+    sampleMoves: ['e4', 'c5', 'Nf3', 'd6', 'Bb5+', 'Bd7', 'Bxd7+', 'Qxd7', 'O-O'],
+    lessonTip: 'Check on b5 early to disrupt Black’s setup and claim a clean, practical middlegame.',
+  },
+  {
+    id: 'anti-french',
+    category: 'counters',
+    title: 'vs. French Defense',
+    subtitle: 'Crack the e6-d5 chain fast',
+    totalExercises: 29,
+    eloTag: 'Elo 900+',
+    fen: 'rnbqkbnr/ppp2ppp/4p3/3pP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3',
+    sampleMoves: ['e4', 'e6', 'd4', 'd5', 'e5', 'c5', 'c3', 'Nc6', 'Nf3'],
+    lessonTip: 'Advance e5 to restrict Black’s light-squared bishop and reinforce d4 with c3.',
+  },
+  {
+    id: 'anti-scholars',
+    category: 'counters',
+    title: 'Stop Early Queen Attacks',
+    subtitle: 'Punish premature Qh5 raids',
+    totalExercises: 22,
+    eloTag: 'Elo 500+',
+    fen: 'r1bqkb1r/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3',
+    sampleMoves: ['e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'g6', 'Qf3', 'Nf6'],
+    lessonTip: 'Defend e5 with Nc6 first, then kick the queen with g6 and develop Nf6 with tempo.',
   },
 ];
 
@@ -563,24 +596,23 @@ export const INITIAL_EMPIRE_TILES: EmpireTile[] = [
   },
 ];
 
-export const NEWTHEME_CSS_SNIPPET = `/* EliteChess NEWTHEMEBRANCH — Unified Tokens */
+export const NEWTHEME_CSS_SNIPPET = `/* EliteChess NeoDashboard — Unified Tokens */
 :root {
   color-scheme: dark;
-  --bg-primary: #0D0D0F;
-  --bg-canvas: #0D0D0F;
-  --bg-secondary: #151418;
-  --bg-surface: #1E1C22;
-  --bg-card: #151418;
-  --bg-elevated: #1E1C22;
-  --border-subtle: #2C2831;
+  --bg-canvas: #0B0B0E;
+  --bg-surface: #131317;
+  --bg-elevated: #1A1A20;
+  --bg-nav: #0F0F13;
+  --border-subtle: #26252D;
+  --border-strong: #34323D;
   --accent-primary: #AD303C;
   --accent-primary-hover: #B63643;
   --accent-primary-deep: #9E2834;
-  --accent-primary-soft: rgba(173, 48, 60, 0.16);
+  --accent-primary-soft: rgba(173, 48, 60, 0.14);
   --accent-primary-border: rgba(182, 54, 67, 0.45);
   --board-light: #F5EFF0;
   --board-dark: #AD303C;
-  --card-cream: #F5EBED;
-  --text-primary: #F7F3F4;
-  --text-secondary: #A39BA0;
+  --card-cream: #FFF6F7;
+  --text-primary: #F6F2F3;
+  --text-secondary: #A6A0A8;
 }`;

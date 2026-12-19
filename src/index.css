@@ -8,22 +8,23 @@
   --brand-primary: #AD303C;
   --brand-deep: #9E2834;
   --brand-bevel: #741B25;
-  --brand-soft: rgba(173, 48, 60, 0.16);
-  --brand-border: rgba(182, 54, 67, 0.5);
+  --brand-soft: rgba(173, 48, 60, 0.14);
+  --brand-border: rgba(182, 54, 67, 0.45);
 
-  /* Exact DESIGNSAMPLE.pdf matte obsidian surfaces */
-  --bg-canvas: #0A0A0C;
-  --bg-surface: #141416;
-  --bg-elevated: #1D1C20;
-  --bg-nav: #111113;
-  --border-subtle: #27252B;
+  /* Ultra-clean NeoDashboard OLED obsidian surfaces */
+  --bg-canvas: #0B0B0E;
+  --bg-surface: #131317;
+  --bg-elevated: #1A1A20;
+  --bg-nav: #0F0F13;
+  --border-subtle: #26252D;
+  --border-strong: #34323D;
 
-  /* Text hierarchy */
-  --text-primary: #F8F4F5;
-  --text-secondary: #A69FA4;
-  --text-muted: #70696E;
+  /* Crisp text hierarchy */
+  --text-primary: #F6F2F3;
+  --text-secondary: #A6A0A8;
+  --text-muted: #706B74;
 
-  /* Warm cream accent matching PDF card headers */
+  /* Warm cream accent matching course header cards */
   --card-cream: #FFF6F7;
   --card-cream-muted: #EED9DC;
   --card-cream-bevel: #CDB0B4;
@@ -35,9 +36,9 @@
   --board-coord-light: #8C2530;
   --board-coord-dark: #F5EFF0;
 
-  /* Font families */
-  --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
-  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  /* Editorial precision typography matching rssdata */
+  --font-display: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --font-body: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 }
 
@@ -47,6 +48,7 @@
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     font-family: var(--font-body);
+    letter-spacing: -0.008em;
     overflow-x: hidden;
     -webkit-tap-highlight-color: transparent;
   }
@@ -56,6 +58,7 @@
   h3,
   .font-display {
     font-family: var(--font-display);
+    letter-spacing: -0.022em;
   }
 
   .font-clock {
@@ -69,7 +72,7 @@
   }
 }
 
-/* Signature DESIGNSAMPLE.pdf checkerboard band in rose-pink */
+/* Signature checkerboard band in EliteChess rose-pink */
 .rose-checker-band {
   background-color: var(--brand-primary);
   background-image:
@@ -77,11 +80,11 @@
     linear-gradient(-45deg, var(--brand-deep) 25%, transparent 25%),
     linear-gradient(45deg, transparent 75%, var(--brand-deep) 75%),
     linear-gradient(-45deg, transparent 75%, var(--brand-deep) 75%);
-  background-size: 48px 48px;
-  background-position: 0 0, 0 24px, 24px -24px, -24px 0;
+  background-size: 44px 44px;
+  background-position: 0 0, 0 22px, 22px -22px, -22px 0;
 }
 
-/* Checkered finish progress bar strip matching PDF Unit Map header */
+/* Checkered finish progress bar strip */
 .checker-bar-fill {
   background-color: #FFFFFF;
   background-image:
@@ -93,38 +96,49 @@
   background-position: 0 0, 0 6px, 6px -6px, -6px 0;
 }
 
-/* Tactile 3D beveled buttons straight from DESIGNSAMPLE.pdf */
+/* Refined crisp 3D beveled cards & buttons */
+.card-surface {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
 .btn-3d-rose {
-  background-color: var(--brand-primary);
-  border-bottom: 4px solid var(--brand-bevel);
+  background: linear-gradient(180deg, #BA3845 0%, #A92C38 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-bottom: 3.5px solid var(--brand-bevel);
   color: #FFFFFF;
+  box-shadow: 0 6px 18px rgba(173, 48, 60, 0.28);
   transition: transform 90ms ease, filter 120ms ease, border-bottom-width 90ms ease;
 }
 .btn-3d-rose:hover {
-  filter: brightness(1.07);
+  filter: brightness(1.06);
 }
 .btn-3d-rose:active {
-  transform: translateY(3px);
+  transform: translateY(2.5px);
   border-bottom-width: 1px;
 }
 
 .btn-3d-green {
-  background-color: #4BB51D;
-  border-bottom: 4px solid #307E0E;
+  background: linear-gradient(180deg, #52C420 0%, #43A618 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-bottom: 3.5px solid #2A700C;
   color: #FFFFFF;
+  box-shadow: 0 6px 16px rgba(67, 166, 24, 0.25);
   transition: transform 90ms ease, filter 120ms ease, border-bottom-width 90ms ease;
 }
 .btn-3d-green:hover {
   filter: brightness(1.06);
 }
 .btn-3d-green:active {
-  transform: translateY(3px);
+  transform: translateY(2.5px);
   border-bottom-width: 1px;
 }
 
 .btn-3d-red {
-  background-color: #D93848;
-  border-bottom: 4px solid #961F2C;
+  background: linear-gradient(180deg, #E13D4E 0%, #C72C3C 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-bottom: 3.5px solid #881A26;
   color: #FFFFFF;
   transition: transform 90ms ease, filter 120ms ease, border-bottom-width 90ms ease;
 }
@@ -132,32 +146,25 @@
   filter: brightness(1.06);
 }
 .btn-3d-red:active {
-  transform: translateY(3px);
+  transform: translateY(2.5px);
   border-bottom-width: 1px;
 }
 
 .btn-3d-dark {
-  background-color: #1D1C20;
-  border: 1px solid #2E2B33;
-  border-bottom: 4px solid #100F12;
+  background: linear-gradient(180deg, #212028 0%, #19181E 100%);
+  border: 1px solid #2F2D37;
+  border-bottom: 3.5px solid #0E0E12;
   color: var(--text-primary);
   transition: transform 90ms ease, background-color 120ms ease, border-bottom-width 90ms ease;
 }
 .btn-3d-dark:hover {
-  background-color: #26242B;
+  filter: brightness(1.08);
 }
 .btn-3d-dark:active {
-  transform: translateY(3px);
+  transform: translateY(2.5px);
   border-bottom-width: 1px;
 }
 
-/* Feather portrait square edges seamlessly into obsidian canvas */
-.coach-blend {
-  -webkit-mask-image: radial-gradient(ellipse 76% 84% at 50% 48%, #000 58%, transparent 100%);
-  mask-image: radial-gradient(ellipse 76% 84% at 50% 48%, #000 58%, transparent 100%);
-}
-
-/* Quiet custom scrollbars */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

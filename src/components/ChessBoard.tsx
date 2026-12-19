@@ -6,12 +6,19 @@ import { BoardTheme } from '../data/eliteData';
 import { BoardArrow } from '../data/lessonPathData';
 import { ChessPiece } from './ChessPieces';
 
+export interface BoardCrop {
+  colStart: number; // 0-7 from left (in white orientation)
+  rowStart: number; // 0-7 from top (rank 8 = row 0)
+  size: number; // e.g., 5 for a zoomed 5x5 tactical board thumbnail
+}
+
 interface ChessBoardProps {
   fen: string;
   theme: BoardTheme;
   orientation?: 'w' | 'b';
   interactive?: boolean;
   showCoords?: boolean;
+  crop?: BoardCrop;
   lastMove?: { from: string; to: string } | null;
   highlightColor?: 'gold' | 'yellow';
   openRings?: string[];
@@ -69,6 +76,7 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
   orientation = 'w',
   interactive = false,
   showCoords = true,
+  crop,
   lastMove = null,
   highlightColor = 'yellow',
   openRings = [],
@@ -115,8 +123,16 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
     return null;
   }, [board, inCheck, turn]);
 
-  const displayRanks = orientation === 'w' ? RANKS : [...RANKS].reverse();
-  const displayFiles = orientation === 'w' ? FILES : [...FILES].reverse();
+  const fullRanks = orientation === 'w' ? RANKS : [...RANKS].reverse();
+  const fullFiles = orientation === 'w' ? FILES : [...FILES].reverse();
+
+  const displayRanks = crop
+    ? fullRanks.slice(crop.rowStart, crop.rowStart + crop.size)
+    : fullRanks;
+  const displayFiles = crop
+    ? fullFiles.slice(crop.colStart, crop.colStart + crop.size)
+    : fullFiles;
+  const gridCount = crop ? crop.size : 8;
 
   const attemptMove = (from: Square, to: Square) => {
     if (!onMove) return;
@@ -156,12 +172,18 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
 
   return (
     <div
-      className={`relative w-full aspect-square select-none overflow-hidden ${className}`}
+      className={`relative w-full aspect-square shrink-0 select-none overflow-hidden ${className}`}
       style={{ backgroundColor: theme.darkSquare }}
       role={interactive ? 'application' : 'img'}
       aria-label="Chessboard"
     >
-      <div className="grid grid-cols-8 grid-rows-8 w-full h-full">
+      <div
+        className="grid w-full h-full"
+        style={{
+          gridTemplateColumns: `repeat(${gridCount}, minmax(0, 1fr))`,
+          gridTemplateRows: `repeat(${gridCount}, minmax(0, 1fr))`,
+        }}
+      >
         {displayRanks.map((rank, rIdx) =>
           displayFiles.map((file, fIdx) => {
             const sq = `${file}${rank}` as Square;
@@ -216,19 +238,19 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
                   />
                 )}
 
-                {showCoords && fIdx === 0 && (
+                {showCoords && !crop && fIdx === 0 && (
                   <span
-                    className="absolute top-[4%] left-[6%] text-[9px] sm:text-[10px] font-bold leading-none pointer-events-none font-clock"
-                    style={{ color: coordColor, opacity: 0.9 }}
+                    className="absolute top-[4%] left-[6%] text-[9px] font-bold leading-none pointer-events-none font-clock z-20"
+                    style={{ color: coordColor, opacity: 0.92 }}
                   >
                     {rank}
                   </span>
                 )}
 
-                {showCoords && rIdx === 7 && (
+                {showCoords && !crop && rIdx === gridCount - 1 && (
                   <span
-                    className="absolute bottom-[4%] right-[6%] text-[9px] sm:text-[10px] font-bold leading-none pointer-events-none font-clock"
-                    style={{ color: coordColor, opacity: 0.9 }}
+                    className="absolute bottom-[4%] right-[6%] text-[9px] font-bold leading-none pointer-events-none font-clock z-20"
+                    style={{ color: coordColor, opacity: 0.92 }}
                   >
                     {file}
                   </span>
@@ -237,15 +259,15 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
                 {piece && (
                   <motion.div
                     key={`${sq}-${piece.color}-${piece.type}`}
-                    initial={{ scale: 0.9, opacity: 0.85 }}
+                    initial={{ scale: 0.92, opacity: 0.88 }}
                     animate={{ scale: 1, opacity: 1 }}
-                    transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                    className="relative z-10 w-full h-full"
+                    transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
+                    className="relative z-10 w-full h-full flex items-center justify-center"
                   >
                     <ChessPiece
                       color={piece.color}
                       type={piece.type}
-                      className="w-full h-full drop-shadow-[0_1px_1.5px_rgba(0,0,0,0.3)]"
+                      className="w-full h-full"
                     />
                   </motion.div>
                 )}
@@ -301,7 +323,7 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
                 <div
                   key={sq}
                   aria-hidden="true"
-                  className="relative flex items-center justify-center w-full h-full p-[6%]"
+                  className="relative flex items-center justify-center w-full h-full p-[3.5%]"
                   style={{ backgroundColor: bg }}
                 >
                   {squareContent}
@@ -315,7 +337,7 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
                 type="button"
                 onClick={() => handleSquareClick(sq)}
                 aria-label={`${sq}${piece ? ` ${piece.color === 'w' ? 'White' : 'Black'} ${piece.type}` : ''}`}
-                className="relative flex items-center justify-center w-full h-full p-[6%] focus:outline-none cursor-pointer active:brightness-95"
+                className="relative flex items-center justify-center w-full h-full p-[3.5%] focus:outline-none cursor-pointer active:brightness-95"
                 style={{ backgroundColor: bg }}
               >
                 {squareContent}
@@ -326,7 +348,7 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
       </div>
 
       {/* Animated SVG Move Arrows Overlay */}
-      {arrows.length > 0 && (
+      {arrows.length > 0 && !crop && (
         <svg
           viewBox="0 0 100 100"
           className="absolute inset-0 z-20 w-full h-full pointer-events-none"

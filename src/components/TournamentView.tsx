@@ -3,7 +3,6 @@ import { Check, Trophy, Coins } from 'lucide-react';
 import {
   CLASS_META,
   CLASS_ORDER,
-  COURSE_ASSETS,
   PlayerClass,
   SUNDAY_STANDINGS,
 } from '../data/eliteData';
@@ -55,14 +54,14 @@ export const TournamentView: React.FC<TournamentViewProps> = ({
         <h1 className="font-display text-[26px] font-extrabold text-white tracking-tight">
           Tournament
         </h1>
-        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#161519] border border-[#2C2A30] font-clock text-sm font-extrabold text-white">
+        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#131317] border border-[#26252D] font-clock text-sm font-extrabold text-white">
           <Coins className="w-4 h-4 text-[#F06B78]" />
           <span>{balance.toLocaleString()}</span>
         </div>
       </div>
 
       {/* Rose-Checker Sunday Promotion Cup Hero */}
-      <section className="rounded-3xl bg-[#141416] border-[1.5px] border-[#C93D4C]/65 overflow-hidden">
+      <section className="rounded-3xl card-surface border-[1.5px] border-[#C93D4C]/65 overflow-hidden">
         <div className="rose-checker-band px-5 py-3 border-b border-[#8C1F2B] flex items-center justify-between">
           <span className="text-xs font-extrabold uppercase tracking-wider text-[#26090D]">
             Weekly Class Arena
@@ -137,7 +136,7 @@ export const TournamentView: React.FC<TournamentViewProps> = ({
                 className={`rounded-2xl p-3.5 border-[1.5px] transition-colors ${
                   isCurrent
                     ? 'bg-[#1D1216] border-[#C93D4C]'
-                    : 'bg-[#141416] border-[#26242A]'
+                    : 'bg-[#131317] border-[#26252D]'
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -157,16 +156,16 @@ export const TournamentView: React.FC<TournamentViewProps> = ({
       </section>
 
       {/* Current Standings Table styled with PDF left-edge accents */}
-      <section className="rounded-2xl bg-[#141416] border border-[#26242A] overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-[#26242A] flex items-center justify-between">
+      <section className="rounded-2xl card-surface overflow-hidden">
+        <div className="px-5 py-3.5 border-b border-[#26252D] flex items-center justify-between">
           <h2 className="font-display text-lg font-extrabold text-white">Top Standings</h2>
-          <span className="text-xs text-[#70696E]">Last Sunday</span>
+          <span className="text-xs text-[#706B74]">Last Sunday</span>
         </div>
-        <div className="divide-y divide-[#222026]">
+        <div className="divide-y divide-[#222129]">
           {SUNDAY_STANDINGS.map((row) => (
             <div
               key={row.player}
-              className="relative px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-[#1A191F] transition-colors"
+              className="relative px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-[#1A1A20] transition-colors"
             >
               <span
                 aria-hidden="true"

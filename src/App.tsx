@@ -283,12 +283,12 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <PieceSetProvider value={state.pieceSet}>
-      <div className="min-h-dvh bg-[#0A0A0C] text-[#F8F4F5] flex flex-col">
+      <div className="min-h-dvh bg-[#0B0B0E] text-[#F6F2F3] flex flex-col">
         {/* Desktop Header always visible; Mobile Header only on Home so PDF screens sit flush at top */}
         <header
           className={`${
             showMobileHeader ? 'block' : 'hidden lg:block'
-          } sticky top-0 z-30 h-14 bg-[#0A0A0C]/95 backdrop-blur-md border-b border-[#222026] safe-pt`}
+          } sticky top-0 z-30 h-14 bg-[#0B0B0E]/95 backdrop-blur-md border-b border-[#26252D] safe-pt`}
         >
           <div className="max-w-7xl mx-auto h-full px-4 flex items-center justify-between gap-4 lg:gap-8">
             <button
@@ -323,7 +323,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setOpenDrawer('store')}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#141416] hover:bg-[#1D1C20] border border-[#2C2A30] text-xs font-clock font-bold text-[#F5EBED] whitespace-nowrap cursor-pointer min-h-[36px]"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#131317] hover:bg-[#1A1A20] border border-[#26252D] text-xs font-clock font-bold text-[#F5EBED] whitespace-nowrap cursor-pointer min-h-[36px] transition-colors"
                 aria-label="Open Royal Store"
               >
                 <Coins className="w-3.5 h-3.5 text-[#E85867]" />
@@ -332,7 +332,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setOpenDrawer('profile')}
-                className="w-9 h-9 rounded-xl bg-[#141416] hover:bg-[#1D1C20] border border-[#2C2A30] flex items-center justify-center text-[#F8F4F5] cursor-pointer"
+                className="w-9 h-9 rounded-xl bg-[#131317] hover:bg-[#1A1A20] border border-[#26252D] flex items-center justify-center text-[#F6F2F3] cursor-pointer transition-colors"
                 aria-label="Open profile and settings"
               >
                 <User className="w-4 h-4" />
@@ -360,6 +360,8 @@ export default function App() {
                   activeTheme={activeTheme}
                   streak={state.streak}
                   balance={state.balance}
+                  completedNodeIds={state.completedNodeIds}
+                  solvedPuzzles={state.solvedPuzzles}
                   recentMatches={state.recentMatches}
                   onPlayQuick={handlePlayQuick}
                   onNavigate={handleSelectTab}
@@ -429,7 +431,7 @@ export default function App() {
         {/* Exact DESIGNSAMPLE.pdf Rounded 5-Tab Mobile Bottom Dock */}
         {!playingBot && (
           <nav
-            className="lg:hidden fixed bottom-0 inset-x-0 z-40 rounded-t-2xl bg-[#111113]/98 backdrop-blur-md border-t border-x border-[#26242A] px-2 pt-2 pb-2 safe-pb shadow-[0_-10px_28px_rgba(0,0,0,0.65)]"
+            className="lg:hidden fixed bottom-0 inset-x-0 z-40 rounded-t-2xl bg-[#0F0F13]/98 backdrop-blur-md border-t border-x border-[#26252D] px-2 pt-2 pb-2 safe-pb shadow-[0_-10px_28px_rgba(0,0,0,0.65)]"
             aria-label="Mobile Navigation"
           >
             <div className="grid grid-cols-5 items-center gap-1">
@@ -541,7 +543,7 @@ export default function App() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.18 }}
-              className="fixed top-4 lg:top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-[#1D1C20] border border-[#C93D4C] text-xs font-semibold text-[#F8F4F5] shadow-2xl whitespace-nowrap"
+              className="fixed top-4 lg:top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-[#1A1A20] border border-[#C93D4C] text-xs font-semibold text-[#F6F2F3] shadow-2xl whitespace-nowrap"
             >
               {toast}
             </motion.div>

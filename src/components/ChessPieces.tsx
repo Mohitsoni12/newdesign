@@ -40,7 +40,7 @@ export const ChessPiece: React.FC<ChessPieceProps> = ({
         aria-hidden="true"
         draggable={false}
         referrerPolicy="no-referrer"
-        className={`${className} object-contain select-none pointer-events-none drop-shadow-[0_2px_2px_rgba(0,0,0,0.32)]`}
+        className={`${className} object-contain select-none pointer-events-none`}
       />
     );
   }

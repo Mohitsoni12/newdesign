@@ -1,14 +1,14 @@
 export type PieceSetId = 'elite-native' | 'classic-svg';
 
 /**
- * 2x2 nano-banana sprite sheet slices — COTE-style crimson-blazer chibi strategist
- * WITH moody dark-obsidian chess-academy bookshelf & floating chessboard backgrounds.
+ * 4x2 nano-banana sprite sheet slices — transparent cutout COTE-style crimson-blazer
+ * chibi strategist (ZERO background, ZERO frame — sits flush on OLED canvas & board edge).
  */
 export const CHIBI_PORTRAITS = {
-  calm: '/src/assets/sprites/chibi_calm.jpg',
-  thinking: '/src/assets/sprites/chibi_thinking.jpg',
-  happy: '/src/assets/sprites/chibi_happy.jpg',
-  coach: '/src/assets/sprites/chibi_coach.jpg',
+  calm: '/src/assets/sprites/chibi_calm.png',
+  thinking: '/src/assets/sprites/chibi_thinking.png',
+  happy: '/src/assets/sprites/chibi_happy.png',
+  coach: '/src/assets/sprites/chibi_coach.png',
 } as const;
 
 /**
@@ -38,8 +38,8 @@ export const BADGE_ICONS = {
 } as const;
 
 /**
- * 6x2 nano-banana sprite sheet slices — EliteChess Native Theme chess pieces
- * (Ivory pearl & matte obsidian bodies with crimson-rose #AD303C & champagne-gold #D4A853 collar bands).
+ * 6x2 nano-banana sprite sheet slices — PDF-matched chunky flat-2D sticker chess pieces
+ * (Pure white w/ dark ink contour & solid charcoal-black w/ crisp white sticker border).
  */
 export const NATIVE_PIECE_SPRITES: Record<'w' | 'b', Record<'p' | 'n' | 'b' | 'r' | 'q' | 'k', string>> = {
   w: {

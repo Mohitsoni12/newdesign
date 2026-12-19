@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Check, Copy, Volume2, VolumeX, Trash2, Shield, Flame, Trophy, Plus, UserPlus } from 'lucide-react';
+import { X, Check, Copy, Volume2, VolumeX, Trash2, Shield, Flame, Plus, UserPlus } from 'lucide-react';
 import {
   BOARD_THEMES,
   BoardTheme,
@@ -38,8 +38,8 @@ export const StoreDrawer: React.FC<StoreDrawerProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/78 backdrop-blur-sm sm:p-4">
-      <div className="w-full sm:max-w-2xl max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-[#141416] border border-[#2C2A30] overflow-hidden animate-soft-pop safe-pb">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#26242A] shrink-0">
+      <div className="w-full sm:max-w-2xl max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-[#131317] border border-[#26252D] overflow-hidden animate-soft-pop safe-pb">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[#26252D] shrink-0">
           <div>
             <h2 className="font-display text-lg font-extrabold text-white">Royal Store</h2>
             <p className="text-xs text-[#A69FA4] font-clock">
@@ -66,7 +66,7 @@ export const StoreDrawer: React.FC<StoreDrawerProps> = ({
                   {
                     id: 'elite-native' as PieceSetId,
                     name: 'EliteChess Native',
-                    desc: 'Ivory pearl & obsidian with crimson-gold collars',
+                    desc: 'Bold flat-2D cartoon pieces with crisp outlines',
                   },
                   {
                     id: 'classic-svg' as PieceSetId,
@@ -84,7 +84,7 @@ export const StoreDrawer: React.FC<StoreDrawerProps> = ({
                     className={`text-left rounded-2xl p-3.5 border-[1.5px] transition-colors cursor-pointer space-y-2.5 ${
                       active
                         ? 'border-[#C93D4C] bg-[#1D1216]'
-                        : 'border-[#26242A] bg-[#0A0A0C] hover:border-[#3A3740]'
+                        : 'border-[#26252D] bg-[#0B0B0E] hover:border-[#34323D]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -122,7 +122,7 @@ export const StoreDrawer: React.FC<StoreDrawerProps> = ({
               <div
                 key={t.id}
                 className={`rounded-2xl border-[1.5px] overflow-hidden flex flex-col ${
-                  active ? 'border-[#C93D4C] bg-[#1D1216]' : 'border-[#26242A] bg-[#0A0A0C]'
+                  active ? 'border-[#C93D4C] bg-[#1D1216]' : 'border-[#26252D] bg-[#0B0B0E]'
                 }`}
               >
                 <div className="w-full aspect-square">
@@ -174,8 +174,8 @@ export const EmpireDrawer: React.FC<EmpireDrawerProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/78 backdrop-blur-sm sm:p-4">
-      <div className="w-full sm:max-w-lg max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-[#141416] border border-[#2C2A30] overflow-hidden animate-soft-pop safe-pb">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#26242A] shrink-0">
+      <div className="w-full sm:max-w-lg max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-[#131317] border border-[#26252D] overflow-hidden animate-soft-pop safe-pb">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[#26252D] shrink-0">
           <div>
             <h2 className="font-display text-lg font-extrabold text-white">Chess Empire</h2>
             <p className="text-xs text-[#A69FA4] font-clock">
@@ -199,7 +199,7 @@ export const EmpireDrawer: React.FC<EmpireDrawerProps> = ({
             return (
               <div
                 key={tile.id}
-                className="rounded-2xl bg-[#0A0A0C] border border-[#26242A] p-4 flex items-center justify-between gap-4"
+                className="rounded-2xl bg-[#0B0B0E] border border-[#26252D] p-4 flex items-center justify-between gap-4"
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
@@ -275,7 +275,7 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/78 backdrop-blur-sm sm:p-4">
-      <div className="w-full sm:max-w-md max-h-[90vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-[#0A0A0C] border border-[#2C2A30] overflow-hidden animate-soft-pop safe-pb">
+      <div className="w-full sm:max-w-md max-h-[90vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-[#0B0B0E] border border-[#26252D] overflow-hidden animate-soft-pop safe-pb">
         {/* Exact DESIGNSAMPLE.pdf p12 blush-rose pastel header with avatar + mini board badge + 3 '+' slots */}
         <div className="relative bg-[#F5D8DC] px-5 pt-4 pb-5 text-[#220B0F] shrink-0">
           <div className="flex items-center justify-between mb-3">
@@ -302,12 +302,12 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({
               <span className="bg-[#FFF6F7]" />
             </div>
 
-            {/* Centered COTE chibi portrait */}
-            <div className="w-24 h-24 rounded-full overflow-hidden border-[3px] border-white bg-[#141416] shadow-lg shrink-0">
+            {/* Centered transparent COTE chibi cutout */}
+            <div className="w-24 h-24 rounded-full overflow-hidden border-[3px] border-white bg-[#FFF4F6] shadow-lg shrink-0 flex items-end justify-center pt-1.5">
               <img
                 src={COACH_ASSETS.calm}
                 alt="Player Avatar"
-                className="w-full h-full object-cover object-top"
+                className="w-full h-full object-contain object-bottom"
                 referrerPolicy="no-referrer"
               />
             </div>
@@ -332,7 +332,7 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({
           <div className="space-y-3">
             <h3 className="font-display text-lg font-extrabold text-white">Progress</h3>
             <div className="pt-2 pb-1">
-              <div className="h-[1px] bg-[#26242A] mb-6" />
+              <div className="h-[1px] bg-[#26252D] mb-6" />
               <div className="relative flex items-center justify-between px-1">
                 <span className="absolute inset-x-1 top-1/2 -translate-y-1/2 h-[2px] bg-[#3A3740]" />
                 {CHART_DAYS.map((d, i) => {
@@ -383,7 +383,7 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({
               {[0, 1, 2].map((i) => (
                 <div
                   key={i}
-                  className="aspect-square rounded-2xl bg-[#141416] border border-dashed border-[#34313A] flex items-center justify-center text-[#70696E]"
+                  className="aspect-square rounded-2xl bg-[#131317] border border-dashed border-[#34323D] flex items-center justify-center text-[#706B74]"
                 >
                   <UserPlus className="w-7 h-7" />
                 </div>
@@ -397,7 +397,7 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({
             onClick={() =>
               onChangePieceSet(pieceSet === 'elite-native' ? 'classic-svg' : 'elite-native')
             }
-            className="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-[#141416] border border-[#26242A] text-sm cursor-pointer"
+            className="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-[#131317] border border-[#26252D] text-sm cursor-pointer"
           >
             <span className="flex items-center gap-2.5 font-bold text-white">
               <img
@@ -418,54 +418,54 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({
           <button
             type="button"
             onClick={onToggleSound}
-            className="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-[#141416] border border-[#26242A] text-sm cursor-pointer"
+            className="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-[#131317] border border-[#26252D] text-sm cursor-pointer"
           >
             <span className="flex items-center gap-2.5 font-bold text-white">
               {soundEnabled ? (
                 <Volume2 className="w-4 h-4 text-[#F06B78]" />
               ) : (
-                <VolumeX className="w-4 h-4 text-[#70696E]" />
+                <VolumeX className="w-4 h-4 text-[#706B74]" />
               )}
               Board Sound Effects
             </span>
-            <span className="text-xs font-extrabold text-[#A69FA4]">
+            <span className="text-xs font-extrabold text-[#A6A0A8]">
               {soundEnabled ? 'On' : 'Off'}
             </span>
           </button>
 
-          <div className="rounded-2xl bg-[#141416] border border-[#26242A] p-4 space-y-1.5">
+          <div className="rounded-2xl bg-[#131317] border border-[#26252D] p-4 space-y-1.5">
             <div className="flex items-center gap-2 text-xs font-extrabold text-white">
               <Shield className="w-4 h-4 text-[#F06B78]" />
               <span>Fair Play Charter</span>
             </div>
-            <p className="text-xs text-[#A69FA4] leading-relaxed">
+            <p className="text-xs text-[#A6A0A8] leading-relaxed">
               Ad-free competitive environment. External engines and rating manipulation are prohibited.
             </p>
           </div>
 
-          <div className="rounded-2xl bg-[#141416] border border-[#26242A] p-4 space-y-2.5">
+          <div className="rounded-2xl bg-[#131317] border border-[#26252D] p-4 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-extrabold text-white">ChessV2 Theme Tokens</span>
               <button
                 type="button"
                 onClick={copyTokens}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#1D1C20] hover:bg-[#AD303C] text-[11px] font-bold text-white transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#1A1A20] hover:bg-[#AD303C] text-[11px] font-bold text-white transition-colors cursor-pointer"
               >
                 {copiedCss ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
                 <span>{copiedCss ? 'Copied' : 'Copy CSS'}</span>
               </button>
             </div>
-            <pre className="text-[11px] font-clock text-[#A69FA4] overflow-x-auto leading-relaxed max-h-28 no-scrollbar">
+            <pre className="text-[11px] font-clock text-[#A6A0A8] overflow-x-auto leading-relaxed max-h-28 no-scrollbar">
               {NEWTHEME_CSS_SNIPPET}
             </pre>
           </div>
 
-          <div className="pt-2 border-t border-[#26242A]">
+          <div className="pt-2 border-t border-[#26252D]">
             {!confirmDelete ? (
               <button
                 type="button"
                 onClick={() => setConfirmDelete(true)}
-                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-2xl bg-[#141416] hover:bg-[#AD303C]/22 border border-[#26242A] text-xs font-bold text-[#FCA5A5] cursor-pointer"
+                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-2xl bg-[#131317] hover:bg-[#AD303C]/22 border border-[#26252D] text-xs font-bold text-[#FCA5A5] cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Delete Local Account Data</span>

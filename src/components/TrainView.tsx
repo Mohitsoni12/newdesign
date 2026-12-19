@@ -6,14 +6,9 @@ import {
   ChevronRight,
   Lightbulb,
   Heart,
-  HeartCrack,
   CheckCircle2,
   XCircle,
-  Puzzle,
   Swords,
-  Shield,
-  SearchCode,
-  Layers,
   Zap,
 } from 'lucide-react';
 import {
@@ -122,7 +117,7 @@ export const TrainView: React.FC<TrainViewProps> = ({
     const pct = Math.round(((puzzleIdx + (status === 'solved' ? 1 : 0)) / PUZZLES.length) * 100);
 
     return (
-      <div className="fixed inset-0 z-50 flex flex-col bg-[#0A0A0C] safe-pt safe-pb">
+      <div className="fixed inset-0 z-50 flex flex-col bg-[#0B0B0E] safe-pt safe-pb">
         {/* Out-of-Hearts Screen (exact PDF p15!) */}
         {status === 'out-of-hearts' ? (
           <div className="flex flex-col h-full justify-between px-6 py-10 max-w-md mx-auto w-full text-center">
@@ -154,17 +149,17 @@ export const TrainView: React.FC<TrainViewProps> = ({
           </div>
         ) : (
           <>
-            {/* Top Bar: Rounded Square Back + Progress Bar Pill + 3 Pink Hearts (PDF p18/p19) */}
-            <header className="flex items-center gap-3 px-4 h-16 shrink-0">
+            {/* Top Bar: Rounded Square Back + Progress Bar Pill + 3 Pink Hearts (PDF exact) */}
+            <header className="flex items-center gap-3 px-4 h-14 shrink-0 max-w-[460px] w-full mx-auto">
               <button
                 type="button"
                 onClick={() => setScreen('hub')}
-                className="w-11 h-11 rounded-2xl bg-[#161519] border border-[#2C2A30] border-b-[3px] border-b-[#0E0D10] flex items-center justify-center text-white cursor-pointer shrink-0 active:translate-y-0.5"
+                className="w-10 h-10 rounded-xl bg-[#131317] border border-[#2C2A33] border-b-[3px] border-b-[#0B0B0E] flex items-center justify-center text-white cursor-pointer shrink-0 active:translate-y-0.5"
                 aria-label="Back to Train hub"
               >
-                <ChevronLeft className="w-6 h-6" strokeWidth={2.8} />
+                <ChevronLeft className="w-5 h-5" strokeWidth={2.8} />
               </button>
-              <div className="flex-1 h-3 rounded-full bg-[#242228] overflow-hidden">
+              <div className="flex-1 h-2.5 rounded-full bg-[#242228] overflow-hidden">
                 <motion.div
                   className="h-full rounded-full bg-[#D94654]"
                   initial={{ width: 0 }}
@@ -186,10 +181,10 @@ export const TrainView: React.FC<TrainViewProps> = ({
               </div>
             </header>
 
-            <div className="flex-1 overflow-y-auto flex flex-col items-center justify-start sm:justify-center gap-3 pb-4 no-scrollbar">
-              <div className="w-full max-w-[460px] px-4 space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <h2 className="font-display text-[19px] font-extrabold text-white">
+            <div className="flex-1 overflow-y-auto flex flex-col items-center justify-start sm:justify-center no-scrollbar">
+              <div className="w-full max-w-[460px] px-4 pt-1 flex flex-col">
+                <div className="flex items-center justify-between mb-0.5">
+                  <h2 className="font-display text-[17px] font-extrabold text-white">
                     {puzzle.title}
                   </h2>
                   <span className="font-clock text-xs font-bold text-[#F06B78]">
@@ -199,6 +194,7 @@ export const TrainView: React.FC<TrainViewProps> = ({
                 <ChibiCoach
                   variant="side"
                   size="md"
+                  flushBottom
                   mood={
                     status === 'solved'
                       ? 'happy'
@@ -219,8 +215,8 @@ export const TrainView: React.FC<TrainViewProps> = ({
                 />
               </div>
 
-              {/* Full-bleed edge-to-edge interactive board with yellow highlights & green/red corner badges */}
-              <div className="w-full max-w-[460px] sm:rounded-2xl overflow-hidden border-y sm:border border-[#26242A]">
+              {/* Full-bleed edge-to-edge interactive board directly touching chibi torso */}
+              <div className="w-full max-w-[460px] shrink-0 sm:rounded-2xl overflow-hidden border-y sm:border border-[#26252D]">
                 <ChessBoard
                   fen={displayFen}
                   theme={theme}
@@ -314,7 +310,7 @@ export const TrainView: React.FC<TrainViewProps> = ({
             <button
               type="button"
               onClick={() => setScreen('hub')}
-              className="w-10 h-10 rounded-xl bg-[#141416] border border-[#2C2A30] flex items-center justify-center text-white cursor-pointer"
+              className="w-10 h-10 rounded-xl bg-[#131317] border border-[#26252D] flex items-center justify-center text-white cursor-pointer"
               aria-label="Back to Train hub"
             >
               <ChevronLeft className="w-5 h-5" />
@@ -340,12 +336,12 @@ export const TrainView: React.FC<TrainViewProps> = ({
             return (
               <div
                 key={bot.id}
-                className="rounded-2xl bg-[#141416] border border-[#26242A] p-4 flex flex-col justify-between gap-4"
+                className="card-surface rounded-2xl p-4 flex flex-col justify-between gap-4"
               >
                 <div className="space-y-3">
                   <div className="flex items-center gap-3">
                     <div
-                      className="w-11 h-11 rounded-xl flex items-center justify-center font-display font-extrabold text-lg text-[#0A0A0C] shrink-0"
+                      className="w-11 h-11 rounded-xl flex items-center justify-center font-display font-extrabold text-lg text-[#0B0B0E] shrink-0"
                       style={{ backgroundColor: meta.color }}
                     >
                       {bot.displayName[0]}
@@ -430,7 +426,7 @@ export const TrainView: React.FC<TrainViewProps> = ({
         <h1 className="font-display text-[28px] font-extrabold text-white tracking-tight">
           Train
         </h1>
-        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#161519] border border-[#2C2A30] font-clock text-sm font-extrabold text-[#F06B78]">
+        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#131317] border border-[#26252D] font-clock text-sm font-extrabold text-[#F06B78]">
           <Zap className="w-4 h-4 fill-[#F06B78] text-[#F06B78]" />
           <span>{Math.min(999, balance)}</span>
         </div>
@@ -475,7 +471,7 @@ export const TrainView: React.FC<TrainViewProps> = ({
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: idx * 0.04, duration: 0.22 }}
-              className="w-full text-left rounded-2xl bg-[#141416] hover:bg-[#1B1A1F] border border-[#26242A] hover:border-[#C93D4C]/60 px-4 py-3.5 flex items-center gap-4 cursor-pointer active:scale-[0.99] transition-all"
+              className="w-full text-left rounded-2xl card-surface hover:bg-[#1A1A20] hover:border-[#C93D4C]/60 px-4 py-3.5 flex items-center gap-4 cursor-pointer active:scale-[0.99] transition-all"
             >
               <img
                 src={item.sprite}

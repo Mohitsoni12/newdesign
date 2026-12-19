@@ -138,22 +138,22 @@ export const CoursePathModal: React.FC<CoursePathModalProps> = ({
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 18 }}
         transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-        className="fixed inset-0 z-50 flex flex-col bg-[#0A0A0C] safe-pt safe-pb"
+        className="fixed inset-0 z-50 flex flex-col bg-[#0B0B0E] safe-pt safe-pb"
       >
         {/* ============ STAGE B: GUIDED INTERACTIVE COACH LESSON (PDF p27, p35) ============ */}
         {activeNode && currentStep ? (
-          <div className="flex flex-col h-full bg-[#0A0A0C]">
+          <div className="flex flex-col h-full bg-[#0B0B0E]">
             {/* Top slim bar: white chevron left + thick progress pill */}
-            <header className="flex items-center gap-3 px-4 h-14 shrink-0">
+            <header className="flex items-center gap-3 px-4 h-12 shrink-0 max-w-[460px] w-full mx-auto">
               <button
                 type="button"
                 onClick={() => setShowLeaveSheet(true)}
-                className="p-2 -ml-2 rounded-xl text-white hover:bg-[#1D1C20] cursor-pointer min-h-[42px] min-w-[42px] flex items-center justify-center"
+                className="p-1.5 -ml-1.5 rounded-xl text-white hover:bg-[#1D1C20] cursor-pointer min-h-[40px] min-w-[40px] flex items-center justify-center"
                 aria-label="Leave lesson"
               >
-                <ChevronLeft className="w-7 h-7" strokeWidth={2.8} />
+                <ChevronLeft className="w-6 h-6" strokeWidth={2.8} />
               </button>
-              <div className="flex-1 h-3 rounded-full bg-[#242228] overflow-hidden">
+              <div className="flex-1 h-2.5 rounded-full bg-[#242228] overflow-hidden">
                 <motion.div
                   className="h-full rounded-full bg-[#D94654]"
                   initial={{ width: 0 }}
@@ -161,14 +161,14 @@ export const CoursePathModal: React.FC<CoursePathModalProps> = ({
                   transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
                 />
               </div>
-              <span className="font-clock text-xs text-[#A69FA4] w-8 text-right">
+              <span className="font-clock text-xs text-[#A6A0A8] w-8 text-right">
                 {stepIdx + 1}/{activeNode.steps.length}
               </span>
             </header>
 
-            <div className="flex-1 overflow-y-auto flex flex-col items-center justify-start sm:justify-center pb-4 gap-3.5 no-scrollbar">
-              <div className="w-full max-w-[460px] px-4 space-y-2.5">
-                <h2 className="font-display text-[19px] font-extrabold text-white tracking-tight">
+            <div className="flex-1 overflow-y-auto flex flex-col items-center justify-start sm:justify-center no-scrollbar">
+              <div className="w-full max-w-[460px] px-4 pt-1 flex flex-col">
+                <h2 className="font-display text-[17px] font-extrabold text-white tracking-tight mb-0.5">
                   {currentStep.title}
                 </h2>
                 <ChibiCoach
@@ -177,6 +177,7 @@ export const CoursePathModal: React.FC<CoursePathModalProps> = ({
                   highlight={currentStep.highlight}
                   size="md"
                   variant="side"
+                  flushBottom={!currentStep.showExampleData}
                 />
               </div>
 
@@ -200,7 +201,7 @@ export const CoursePathModal: React.FC<CoursePathModalProps> = ({
                         className={`relative w-full text-left rounded-2xl p-3 flex items-center gap-3.5 border-[1.5px] transition-colors cursor-pointer ${
                           isFirst
                             ? 'bg-[#1B1215] border-[#C93D4C]'
-                            : 'bg-[#141416] border-[#28262D]'
+                            : 'bg-[#131317] border-[#26252D]'
                         }`}
                       >
                         {stat.badge && (
@@ -208,7 +209,7 @@ export const CoursePathModal: React.FC<CoursePathModalProps> = ({
                             {stat.badge}
                           </span>
                         )}
-                        <div className="w-[74px] h-[74px] rounded-xl overflow-hidden shrink-0 border border-[#2C2A30]">
+                        <div className="w-[74px] h-[74px] rounded-xl overflow-hidden shrink-0 border border-[#26252D]">
                           <ChessBoard
                             fen={stat.fen}
                             theme={theme}
@@ -253,8 +254,8 @@ export const CoursePathModal: React.FC<CoursePathModalProps> = ({
                   })}
                 </div>
               ) : (
-                /* Full-bleed edge-to-edge chessboard matching PDF p27 */
-                <div className="w-full max-w-[460px] sm:rounded-2xl overflow-hidden border-y sm:border border-[#26242A]">
+                /* Full-bleed edge-to-edge chessboard sitting flush directly under coach torso */
+                <div className="w-full max-w-[460px] shrink-0 sm:rounded-2xl overflow-hidden border-y sm:border border-[#26252D]">
                   <ChessBoard
                     fen={currentStep.fen}
                     theme={theme}
@@ -268,18 +269,18 @@ export const CoursePathModal: React.FC<CoursePathModalProps> = ({
             </div>
 
             {/* Bottom Skip + Pinned Full-Width Tactile 3D Continue */}
-            <div className="w-full max-w-[460px] mx-auto px-4 pt-1 pb-4 space-y-2 shrink-0">
+            <div className="w-full max-w-[460px] mx-auto px-4 pt-1 pb-3 space-y-1.5 shrink-0">
               <button
                 type="button"
                 onClick={handleContinue}
-                className="w-full py-2 text-xs font-bold text-[#F06B78] hover:text-white transition-colors cursor-pointer"
+                className="w-full py-1.5 text-xs font-bold text-[#F06B78] hover:text-white transition-colors cursor-pointer"
               >
                 Skip
               </button>
               <button
                 type="button"
                 onClick={handleContinue}
-                className="btn-3d-rose w-full py-3.5 rounded-2xl text-[15px] font-extrabold cursor-pointer min-h-[52px]"
+                className="btn-3d-rose w-full py-3 rounded-2xl text-[15px] font-extrabold cursor-pointer min-h-[48px]"
               >
                 {currentStep.ctaLabel ?? 'Continue'}
               </button>
@@ -300,7 +301,7 @@ export const CoursePathModal: React.FC<CoursePathModalProps> = ({
                     animate={{ y: 0 }}
                     exit={{ y: '100%' }}
                     transition={{ type: 'spring', stiffness: 360, damping: 34 }}
-                    className="w-full max-w-md rounded-t-3xl bg-[#141416] border-t border-[#2C2A30] p-5 pb-7 space-y-3 safe-pb"
+                    className="w-full max-w-md rounded-t-3xl bg-[#131317] border-t border-[#26252D] p-5 pb-7 space-y-3 safe-pb"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <div className="w-10 h-1 rounded-full bg-[#3A3740] mx-auto mb-2" />
@@ -424,7 +425,7 @@ export const CoursePathModal: React.FC<CoursePathModalProps> = ({
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: uIdx * 0.06 }}
-                        className="rounded-2xl bg-[#111113] border-[1.5px] border-[#C93D4C] px-5 py-4 text-center shadow-[0_6px_18px_rgba(0,0,0,0.4)]"
+                        className="rounded-2xl bg-[#0F0F13] border-[1.5px] border-[#C93D4C] px-5 py-4 text-center shadow-[0_6px_18px_rgba(0,0,0,0.4)]"
                       >
                         <div className="text-[12px] font-extrabold uppercase tracking-wider text-[#F06B78]">
                           {unit.chapterLabel}
@@ -526,7 +527,7 @@ export const CoursePathModal: React.FC<CoursePathModalProps> = ({
             </div>
 
             {/* Pinned Bottom Full-Width 3D Start Button matching PDF p24/p25 */}
-            <div className="bg-[#0A0A0C]/95 backdrop-blur-md px-4 pt-2 pb-4 shrink-0 safe-pb">
+            <div className="bg-[#0B0B0E]/95 backdrop-blur-md px-4 pt-2 pb-4 shrink-0 safe-pb">
               <div className="max-w-lg mx-auto">
                 <button
                   type="button"
@@ -553,7 +554,7 @@ export const CoursePathModal: React.FC<CoursePathModalProps> = ({
                     animate={{ y: 0 }}
                     exit={{ y: '100%' }}
                     transition={{ type: 'spring', stiffness: 360, damping: 34 }}
-                    className="w-full max-w-md rounded-t-3xl bg-[#141416] border-t border-[#2C2A30] p-5 pb-7 space-y-3 safe-pb"
+                    className="w-full max-w-md rounded-t-3xl bg-[#131317] border-t border-[#26252D] p-5 pb-7 space-y-3 safe-pb"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <div className="w-10 h-1 rounded-full bg-[#3A3740] mx-auto mb-1" />
@@ -564,7 +565,7 @@ export const CoursePathModal: React.FC<CoursePathModalProps> = ({
                         onResetPath();
                         setShowMenu(false);
                       }}
-                      className="w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-[#1D1C20] hover:bg-[#AD303C]/25 border border-[#2C2A30] text-left cursor-pointer"
+                      className="w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-[#1A1A20] hover:bg-[#AD303C]/25 border border-[#26252D] text-left cursor-pointer"
                     >
                       <RotateCcw className="w-4 h-4 text-[#F06B78]" />
                       <div>
@@ -592,7 +593,7 @@ export const CoursePathModal: React.FC<CoursePathModalProps> = ({
                     animate={{ scale: 1, opacity: 1, y: 0 }}
                     exit={{ scale: 0.9, opacity: 0 }}
                     transition={{ type: 'spring', stiffness: 360, damping: 24 }}
-                    className="w-full max-w-sm rounded-3xl bg-[#141416] border-[1.5px] border-[#C93D4C] p-6 space-y-4 text-center"
+                    className="w-full max-w-sm rounded-3xl bg-[#131317] border-[1.5px] border-[#C93D4C] p-6 space-y-4 text-center"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <ChibiCoach
@@ -602,7 +603,7 @@ export const CoursePathModal: React.FC<CoursePathModalProps> = ({
                       highlight={celebratingNode.title}
                       size="md"
                     />
-                    <div className="py-3 rounded-2xl bg-[#1D1C20] border border-[#2C2A30]">
+                    <div className="py-3 rounded-2xl bg-[#1A1A20] border border-[#26252D]">
                       <div className="text-xs text-[#A69FA4]">Lesson Reward</div>
                       <div className="font-clock text-2xl font-extrabold text-white mt-1">
                         +{celebratingNode.reward} $CHESS

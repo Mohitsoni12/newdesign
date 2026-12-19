@@ -104,14 +104,14 @@ export const ChatView: React.FC<ChatViewProps> = ({
           Chat
         </h1>
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#161519] border border-[#2C2A30] font-clock text-sm font-extrabold text-white">
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#131317] border border-[#26252D] font-clock text-sm font-extrabold text-white">
             <TrendingUp className="w-4 h-4 text-[#F06B78]" />
             <span>{balance}</span>
           </div>
           <button
             type="button"
             onClick={() => setShowRooms((s) => !s)}
-            className="w-10 h-10 rounded-xl bg-[#161519] border border-[#2C2A30] flex items-center justify-center text-white cursor-pointer"
+            className="w-10 h-10 rounded-xl bg-[#131317] border border-[#26252D] flex items-center justify-center text-white cursor-pointer"
             aria-label="Toggle class room filter"
           >
             <Filter className="w-4 h-4" />
@@ -148,7 +148,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                 className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap shrink-0 border transition-colors cursor-pointer min-h-[36px] ${
                   active
                     ? 'bg-[#AD303C]/22 border-[#C93D4C] text-white'
-                    : 'bg-[#141416] border-[#26242A] text-[#A69FA4] hover:text-white'
+                    : 'bg-[#131317] border-[#26252D] text-[#A6A0A8] hover:text-white'
                 }`}
               >
                 {rLocked && <Lock className="w-3 h-3 text-[#70696E]" />}
@@ -181,7 +181,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                 className={`relative rounded-2xl border p-3 flex items-start gap-3 overflow-hidden ${
                   msg.isOwn
                     ? 'bg-[#1B1215] border-[#C93D4C]/55'
-                    : 'bg-[#141416] border-[#26242A]'
+                    : 'bg-[#131317] border-[#26252D]'
                 }`}
               >
                 {/* Exact PDF p1 subtle colored left-edge accent bar */}
@@ -251,7 +251,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
       {/* Bottom Composer + Tactile 3D Send Button (matching PDF p1 big CTA energy) */}
       {locked ? (
         <div className="pt-2 shrink-0">
-          <div className="flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-[#141416] border border-[#26242A] text-xs font-semibold text-[#A69FA4]">
+          <div className="flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-[#131317] border border-[#26252D] text-xs font-semibold text-[#A6A0A8]">
             <Lock className="w-4 h-4 text-[#F06B78]" />
             <span>Promote to {activeRoom} in Sunday Tournament to post here.</span>
           </div>
@@ -264,7 +264,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
             onChange={(e) => setDraft(e.target.value)}
             maxLength={240}
             placeholder={`Message ${activeRoom === 'global' ? 'Global' : activeRoom}…`}
-            className="flex-1 h-12 px-4 rounded-2xl bg-[#141416] border border-[#2C2A30] focus:border-[#C93D4C] focus:outline-none text-sm text-white placeholder:text-[#70696E]"
+            className="flex-1 h-12 px-4 rounded-2xl bg-[#131317] border border-[#26252D] focus:border-[#C93D4C] focus:outline-none text-sm text-white placeholder:text-[#706B74]"
           />
           <button
             type="submit"

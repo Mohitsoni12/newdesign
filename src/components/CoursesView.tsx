@@ -20,29 +20,31 @@ interface CoursesViewProps {
   onResetPath: () => void;
 }
 
+// Exact PDF order from DESIGNSAMPLE (image_6376f869.png): Openings - White FIRST, then Fundamentals, Openings - Black, Counters
 const CATEGORIES: Array<{
-  id: 'fundamentals' | 'openings-black' | 'openings-white';
+  id: 'openings-white' | 'fundamentals' | 'openings-black' | 'counters';
   label: string;
   image: string;
 }> = [
+  { id: 'openings-white', label: 'Openings - White', image: BADGE_ICONS.openingsWhite },
   { id: 'fundamentals', label: 'Fundamentals', image: UI_ICONS.courses },
   { id: 'openings-black', label: 'Openings - Black', image: BADGE_ICONS.openingsBlack },
-  { id: 'openings-white', label: 'Openings - White', image: BADGE_ICONS.openingsWhite },
+  { id: 'counters', label: 'Counters', image: BADGE_ICONS.counters },
 ];
 
-// Exact 8 radiating cyan arrows from DESIGNSAMPLE.pdf p7 "Learn to play" card
+// Radiating cyan arrows from d4 matching bottom-left of DESIGNSAMPLE (image_6376f869.png)
 export const LEARN_TO_PLAY_ARROWS: BoardArrow[] = [
-  { from: 'd4', to: 'd8', color: '#14B8C4', style: 'straight' },
-  { from: 'd4', to: 'd1', color: '#14B8C4', style: 'straight' },
-  { from: 'd4', to: 'a4', color: '#14B8C4', style: 'straight' },
-  { from: 'd4', to: 'h4', color: '#14B8C4', style: 'straight' },
-  { from: 'd4', to: 'a7', color: '#14B8C4', style: 'straight' },
-  { from: 'd4', to: 'g7', color: '#14B8C4', style: 'straight' },
-  { from: 'd4', to: 'a1', color: '#14B8C4', style: 'straight' },
-  { from: 'd4', to: 'g1', color: '#14B8C4', style: 'straight' },
+  { from: 'd4', to: 'd8', color: '#19C2CF', style: 'straight' },
+  { from: 'd4', to: 'd1', color: '#19C2CF', style: 'straight' },
+  { from: 'd4', to: 'a4', color: '#19C2CF', style: 'straight' },
+  { from: 'd4', to: 'h4', color: '#19C2CF', style: 'straight' },
+  { from: 'd4', to: 'a7', color: '#19C2CF', style: 'straight' },
+  { from: 'd4', to: 'g7', color: '#19C2CF', style: 'straight' },
+  { from: 'd4', to: 'a1', color: '#19C2CF', style: 'straight' },
+  { from: 'd4', to: 'g1', color: '#19C2CF', style: 'straight' },
 ];
 
-export const LEARN_TO_PLAY_FEN = '8/8/8/8/3N4/8/8/8 w - - 0 1';
+export const LEARN_TO_PLAY_FEN = '4k3/8/8/8/3Q4/8/8/4K3 w - - 0 1';
 
 const SILVER_DISC_ICON = (
   <span
@@ -97,41 +99,41 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
         <div className="flex items-stretch gap-3 overflow-x-auto no-scrollbar">
           {CATEGORIES.map((cat) => {
             const isActive =
-              selectedCategory === cat.id || (selectedCategory === 'all' && cat.id === 'fundamentals');
+              selectedCategory === cat.id || (selectedCategory === 'all' && cat.id === 'openings-white');
             return (
               <button
                 key={cat.id}
                 type="button"
                 onClick={() => setSelectedCategory((prev) => (prev === cat.id ? 'all' : cat.id))}
-                className="relative flex flex-col items-center shrink-0 min-w-[116px] flex-1 max-w-[180px] pb-3 cursor-pointer group focus:outline-none"
+                className="relative flex flex-col items-center shrink-0 w-[118px] sm:w-[138px] lg:flex-1 lg:max-w-[180px] pb-2.5 cursor-pointer group focus:outline-none"
               >
                 <div
-                  className={`w-full aspect-[1.28/1] rounded-2xl overflow-hidden border-2 border-b-[5px] transition-all duration-150 group-active:translate-y-0.5 ${
+                  className={`w-full aspect-[1.36/1] rounded-[18px] overflow-hidden border-[2.5px] border-b-[5px] transition-all duration-150 group-active:translate-y-0.5 ${
                     isActive
-                      ? 'bg-[#FFF9FA] border-white border-b-[#DFCDD0] shadow-[0_8px_18px_rgba(0,0,0,0.28)]'
-                      : 'bg-[#F2DFE2]/90 border-white/50 border-b-[#C9ACB1] opacity-85 hover:opacity-100'
+                      ? 'bg-[#FFF9F7] border-white border-b-[#DEC9CE] shadow-[0_8px_18px_rgba(0,0,0,0.28)]'
+                      : 'bg-[#F0DDE0]/92 border-white/55 border-b-[#C9ACB1] opacity-88 hover:opacity-100'
                   }`}
                 >
                   <img
                     src={cat.image}
                     alt={cat.label}
-                    className="w-full h-full object-contain p-2 drop-shadow-[0_6px_10px_rgba(0,0,0,0.22)]"
+                    className="w-full h-full object-contain p-1 drop-shadow-[0_4px_8px_rgba(0,0,0,0.2)]"
                     referrerPolicy="no-referrer"
                   />
                 </div>
                 <span
-                  className={`mt-2 text-[13px] font-display font-bold whitespace-nowrap tracking-tight ${
-                    isActive ? 'text-[#210A0E]' : 'text-[#2E0E13]/85'
+                  className={`mt-1.5 text-[12.5px] font-display font-bold whitespace-nowrap tracking-tight ${
+                    isActive ? 'text-[#18070A]' : 'text-[#240B0F]/85'
                   }`}
                 >
                   {cat.label}
                 </span>
-                {/* Exact thick dark bottom active underline flush on checker header edge */}
+                {/* Thick dark bottom active underline flush on checker header edge */}
                 {isActive && (
                   <motion.span
                     layoutId="course-cat-underline"
                     transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="absolute bottom-0 inset-x-0 h-[4px] bg-[#19080B] rounded-t-full"
+                    className="absolute bottom-0 inset-x-0 h-[4px] bg-[#140608] rounded-t-full"
                   />
                 )}
               </button>
@@ -149,7 +151,7 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search EliteChess"
-            className="w-full h-11 pl-11 pr-4 rounded-2xl bg-[#141416] border border-[#2C2A30] focus:border-[#C93D4C] focus:outline-none text-sm text-[#F8F4F5] placeholder:text-[#70696E]"
+            className="w-full h-11 pl-11 pr-4 rounded-2xl bg-[#131317] border border-[#26252D] focus:border-[#C93D4C] focus:outline-none text-sm text-[#F6F2F3] placeholder:text-[#706B74]"
           />
         </div>
         {selectedCategory !== 'all' && (
@@ -192,14 +194,14 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
             </div>
 
             <div className="flex lg:grid lg:grid-cols-4 gap-3 overflow-x-auto lg:overflow-visible no-scrollbar snap-x snap-mandatory pb-1">
-              {/* Featured PDF p7 "Learn to play" card with 8 radiating cyan arrows */}
+              {/* Featured PDF "Learn to play" card with 8 radiating cyan arrows */}
               {showFundamentalsFeatured && (
                 <button
                   type="button"
                   onClick={() => openCoursePath('Learn to play')}
-                  className="snap-start shrink-0 w-[182px] sm:w-[210px] lg:w-auto text-left rounded-2xl bg-[#141416] border border-[#26242A] hover:border-[#C93D4C]/70 overflow-hidden transition-all active:scale-[0.985] group cursor-pointer flex flex-col"
+                  className="snap-start shrink-0 w-[calc(45.5%-2px)] min-w-[158px] max-w-[205px] lg:w-auto lg:max-w-none text-left rounded-2xl card-surface hover:border-[#C93D4C]/70 overflow-hidden transition-all active:scale-[0.985] group cursor-pointer flex flex-col p-2 pb-3"
                 >
-                  <div className="relative w-full aspect-square overflow-hidden">
+                  <div className="relative w-full aspect-square rounded-xl overflow-hidden">
                     <ChessBoard
                       fen={LEARN_TO_PLAY_FEN}
                       theme={theme}
@@ -207,43 +209,40 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
                       arrows={LEARN_TO_PLAY_ARROWS}
                       interactive={false}
                     />
-                    <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-[#0D0D0F]/88 text-[11px] font-clock font-bold text-white shadow">
-                      Elo 400
-                    </span>
                     <span
-                      className="absolute top-2.5 right-2.5 w-6 h-8 rounded-lg bg-[#DDD8D9]/85 backdrop-blur-[2px] flex items-center justify-center text-[#1B181A]"
+                      className="absolute top-2 right-2 w-6 h-8 rounded-lg bg-[#DDD8D9]/88 backdrop-blur-[2px] flex items-center justify-center text-[#1B181A] z-30"
                       aria-hidden="true"
                     >
                       <MoreVertical className="w-4 h-4" />
                     </span>
                   </div>
 
-                  <div className="p-3.5 space-y-2.5 flex-1 flex flex-col justify-between">
-                    <div>
-                      <h3 className="font-display text-[17px] font-extrabold text-white leading-tight truncate">
-                        Learn to play
-                      </h3>
-                      <div className="flex items-center gap-1.5 text-xs text-[#A69FA4] font-clock mt-2">
+                  <div className="px-1.5 pt-2.5 space-y-3 flex-1 flex flex-col justify-between">
+                    <h3 className="font-display text-[16px] font-extrabold text-white leading-tight truncate">
+                      Learn to play
+                    </h3>
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-1.5 text-[11px] text-[#A6A0A8] font-clock whitespace-nowrap">
                         {SILVER_DISC_ICON}
                         <span>{completedNodeIds.length * 10} / 90 exercises</span>
                       </div>
-                    </div>
-                    <div className="h-3.5 w-full rounded-full bg-[#252328] overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-[#C93D4C] transition-all duration-300"
-                        style={{
-                          width: `${Math.min(100, Math.round((completedNodeIds.length / 8) * 100))}%`,
-                        }}
-                      />
+                      <div className="h-3 w-full rounded-full bg-[#242429] overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-[#C93D4C] transition-all duration-300"
+                          style={{
+                            width: `${Math.min(100, Math.round((completedNodeIds.length / 8) * 100))}%`,
+                          }}
+                        />
+                      </div>
                     </div>
                   </div>
                 </button>
               )}
 
-              {/* Exact PDF p7 dimmed locked "Coming soon" card */}
+              {/* Exact PDF dimmed locked "Coming soon" card with Knight L-arrow */}
               {showFundamentalsFeatured && (
-                <div className="snap-start shrink-0 w-[182px] sm:w-[210px] lg:w-auto text-left rounded-2xl bg-[#111113] border border-[#222026] overflow-hidden opacity-55 flex flex-col select-none">
-                  <div className="relative w-full aspect-square overflow-hidden grayscale-[35%]">
+                <div className="snap-start shrink-0 w-[calc(45.5%-2px)] min-w-[158px] max-w-[205px] lg:w-auto lg:max-w-none text-left rounded-2xl bg-[#0F0F13] border border-[#26252D] overflow-hidden opacity-55 flex flex-col select-none p-2 pb-3">
+                  <div className="relative w-full aspect-square rounded-xl overflow-hidden grayscale-[25%]">
                     <ChessBoard
                       fen="6k1/5ppp/8/8/3N4/8/4P3/6K1 w - - 0 1"
                       theme={theme}
@@ -252,74 +251,70 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
                       interactive={false}
                     />
                     <div className="absolute inset-0 bg-[#1B191E]/55" />
-                    <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-[#0D0D0F]/75 text-[11px] font-clock font-bold text-[#DDD]">
-                      Elo 600
-                    </span>
                   </div>
 
-                  <div className="p-3.5 space-y-2.5 flex-1 flex flex-col justify-between">
-                    <div>
-                      <h3 className="font-display text-[17px] font-extrabold text-[#9D979B] leading-tight">
-                        Win your first games
-                      </h3>
-                      <div className="flex items-center gap-1.5 text-xs text-[#70696E] mt-2">
+                  <div className="px-1.5 pt-2.5 space-y-3 flex-1 flex flex-col justify-between">
+                    <h3 className="font-display text-[16px] font-extrabold text-[#9D979B] leading-tight">
+                      Win your first games
+                    </h3>
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-1.5 text-[11.5px] text-[#70696E]">
                         <Clock className="w-3.5 h-3.5" />
                         <span>Coming soon</span>
                       </div>
+                      <div className="h-3 w-full rounded-full bg-[#1C1B1F]" />
                     </div>
-                    <div className="h-3.5 w-full rounded-full bg-[#1C1B1F]" />
                   </div>
                 </div>
               )}
 
-              {/* Regular Course Cards matching PDF p6/p7 */}
+              {/* Regular Course Cards matching PDF (image_6376f869.png): zoomed 5x5 Ruy Lopez, NO Elo pills on openings */}
               {section.items.map((course) => {
                 const done = progressMap[course.id] ?? 0;
                 const pct = Math.min(100, Math.round((done / course.totalExercises) * 100));
+                const isRuyLopez = course.id === 'ruy-lopez';
 
                 return (
                   <button
                     key={course.id}
                     type="button"
                     onClick={() => openCoursePath(course)}
-                    className="snap-start shrink-0 w-[182px] sm:w-[210px] lg:w-auto text-left rounded-2xl bg-[#141416] border border-[#26242A] hover:border-[#C93D4C]/70 overflow-hidden transition-all active:scale-[0.985] group cursor-pointer flex flex-col"
+                    className="snap-start shrink-0 w-[calc(45.5%-2px)] min-w-[158px] max-w-[205px] lg:w-auto lg:max-w-none text-left rounded-2xl card-surface hover:border-[#C93D4C]/70 overflow-hidden transition-all active:scale-[0.985] group cursor-pointer flex flex-col p-2 pb-3"
                   >
-                    <div className="relative w-full aspect-square overflow-hidden">
+                    <div className="relative w-full aspect-square rounded-xl overflow-hidden">
                       <ChessBoard
                         fen={course.fen}
                         theme={theme}
                         orientation={course.category === 'openings-black' ? 'b' : 'w'}
+                        crop={isRuyLopez ? { colStart: 1, rowStart: 2, size: 5 } : undefined}
                         showCoords={false}
                         interactive={false}
                       />
-                      <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-[#0D0D0F]/86 text-[11px] font-clock font-bold text-white shadow">
-                        {course.eloTag}
-                      </span>
                       <span
-                        className="absolute top-2.5 right-2.5 w-6 h-8 rounded-lg bg-[#DDD8D9]/85 backdrop-blur-[2px] flex items-center justify-center text-[#1B181A]"
+                        className="absolute top-2 right-2 w-6 h-8 rounded-lg bg-[#DDD8D9]/88 backdrop-blur-[2px] flex items-center justify-center text-[#1B181A] z-30"
                         aria-hidden="true"
                       >
                         <MoreVertical className="w-4 h-4" />
                       </span>
                     </div>
 
-                    <div className="p-3.5 space-y-2.5 flex-1 flex flex-col justify-between">
-                      <div>
-                        <h3 className="font-display text-[17px] font-extrabold text-white truncate leading-tight">
-                          {course.title}
-                        </h3>
-                        <div className="flex items-center gap-1.5 text-xs text-[#A69FA4] font-clock mt-2">
+                    <div className="px-1.5 pt-2.5 space-y-3 flex-1 flex flex-col justify-between">
+                      <h3 className="font-display text-[16px] font-extrabold text-white truncate leading-tight">
+                        {course.title}
+                      </h3>
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-1.5 text-[11px] text-[#A6A0A8] font-clock whitespace-nowrap">
                           {SILVER_DISC_ICON}
                           <span>
                             {done} / {course.totalExercises} exercises
                           </span>
                         </div>
-                      </div>
-                      <div className="h-3.5 w-full rounded-full bg-[#252328] overflow-hidden">
-                        <div
-                          className="h-full rounded-full bg-[#C93D4C] transition-all duration-300"
-                          style={{ width: `${Math.max(done > 0 ? 8 : 0, pct)}%` }}
-                        />
+                        <div className="h-3 w-full rounded-full bg-[#242429] overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-[#C93D4C] transition-all duration-300"
+                            style={{ width: `${Math.max(done > 0 ? 8 : 0, pct)}%` }}
+                          />
+                        </div>
                       </div>
                     </div>
                   </button>
@@ -339,7 +334,7 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search EliteChess"
-            className="w-full h-12 pl-11 pr-4 rounded-2xl bg-[#161519]/95 backdrop-blur-md border border-[#2C2A30] focus:border-[#C93D4C] focus:outline-none text-[15px] text-white placeholder:text-[#969094] shadow-[0_10px_28px_rgba(0,0,0,0.6)]"
+            className="w-full h-12 pl-11 pr-4 rounded-2xl bg-[#131317]/95 backdrop-blur-md border border-[#26252D] focus:border-[#C93D4C] focus:outline-none text-[15px] text-white placeholder:text-[#8E8992] shadow-[0_10px_28px_rgba(0,0,0,0.6)]"
           />
         </div>
       </div>
