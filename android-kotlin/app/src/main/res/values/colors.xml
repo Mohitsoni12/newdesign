@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_canvas">#0B0B0E</color>
+    <color name="bg_nav">#0F0F13</color>
+    <color name="rose_primary">#AD303C</color>
+</resources>

@@ -7,7 +7,6 @@ import {
   MessageSquare,
   Trophy,
   Coins,
-  User,
 } from 'lucide-react';
 import {
   BOARD_THEMES,
@@ -28,14 +27,17 @@ import { TrainView } from './components/TrainView';
 import { ChatView } from './components/ChatView';
 import { TournamentView } from './components/TournamentView';
 import { PlayArena } from './components/PlayArena';
-import { EmpireDrawer, ProfileDrawer, StoreDrawer } from './components/HubDrawers';
+import { EmpireDrawer, StoreDrawer } from './components/HubDrawers';
+import { FriendEntry, ProfileView } from './components/ProfileView';
+import { SplashScreen } from './components/SplashScreen';
 import { PieceSetProvider } from './components/ChessPieces';
-import { PieceSetId, UI_ICONS } from './data/spriteAssets';
+import { CHIBI_PORTRAITS, PieceSetId, UI_ICONS } from './data/spriteAssets';
 import { playChessSound } from './utils/audio';
 
 const STORAGE_KEY = 'elitechess_newtheme_state_v1';
 
 interface SavedState {
+  username: string;
   balance: number;
   streak: number;
   activeThemeId: string;
@@ -45,6 +47,8 @@ interface SavedState {
   completedNodeIds: string[];
   solvedPuzzles: string[];
   empireTiles: EmpireTile[];
+  friends: FriendEntry[];
+  equippedBadges: string[];
   tournamentRegistered: boolean;
   soundEnabled: boolean;
   blockedUsers: string[];
@@ -59,6 +63,7 @@ const DEFAULT_MATCHES: RecentMatch[] = [
 ];
 
 const DEFAULT_STATE: SavedState = {
+  username: 'eliteplayer',
   balance: 1850,
   streak: 6,
   activeThemeId: 'theme-rose-crimson',
@@ -73,6 +78,8 @@ const DEFAULT_STATE: SavedState = {
   completedNodeIds: [],
   solvedPuzzles: ['puz-scholars'],
   empireTiles: INITIAL_EMPIRE_TILES,
+  friends: [],
+  equippedBadges: [],
   tournamentRegistered: false,
   soundEnabled: true,
   blockedUsers: [],
@@ -109,6 +116,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<NavTab>('home');
   const [playingBot, setPlayingBot] = useState<BotProfile | null>(null);
   const [openDrawer, setOpenDrawer] = useState<'store' | 'empire' | 'profile' | null>(null);
+  const [showSplash, setShowSplash] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
 
   const playerClass: PlayerClass = 'Class C';
@@ -332,10 +340,16 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setOpenDrawer('profile')}
-                className="w-9 h-9 rounded-xl bg-[#131317] hover:bg-[#1A1A20] border border-[#26252D] flex items-center justify-center text-[#F6F2F3] cursor-pointer transition-colors"
+                className="w-9 h-9 rounded-xl bg-[#F5D8DC] hover:bg-[#FCEBED] border border-[#DFB9BF] flex items-end justify-center overflow-hidden cursor-pointer transition-colors"
                 aria-label="Open profile and settings"
               >
-                <User className="w-4 h-4" />
+                <img
+                  src={CHIBI_PORTRAITS.happy}
+                  alt=""
+                  aria-hidden="true"
+                  referrerPolicy="no-referrer"
+                  className="w-8 h-8 object-contain object-bottom"
+                />
               </button>
             </div>
           </div>
@@ -512,12 +526,44 @@ export default function App() {
           onUpgradeTile={handleUpgradeTile}
         />
 
-        <ProfileDrawer
+        <ProfileView
           open={openDrawer === 'profile'}
+          username={state.username}
           playerClass={playerClass}
           streak={state.streak}
           balance={state.balance}
           pieceSet={state.pieceSet}
+          soundEnabled={state.soundEnabled}
+          friends={state.friends}
+          equippedBadges={state.equippedBadges}
+          completedNodeIds={state.completedNodeIds}
+          solvedPuzzles={state.solvedPuzzles}
+          recentMatches={state.recentMatches}
+          onUpdateUsername={(nextName) =>
+            setState((prev) => ({ ...prev, username: nextName }))
+          }
+          onAddFriend={(friend) =>
+            setState((prev) =>
+              prev.friends.some((f) => f.username === friend.username)
+                ? prev
+                : { ...prev, friends: [...prev.friends, friend] },
+            )
+          }
+          onRemoveFriend={(uname) =>
+            setState((prev) => ({
+              ...prev,
+              friends: prev.friends.filter((f) => f.username !== uname),
+            }))
+          }
+          onToggleEquipBadge={(badgeId) =>
+            setState((prev) => {
+              const exists = prev.equippedBadges.includes(badgeId);
+              const next = exists
+                ? prev.equippedBadges.filter((id) => id !== badgeId)
+                : [...prev.equippedBadges, badgeId].slice(-3);
+              return { ...prev, equippedBadges: next };
+            })
+          }
           onChangePieceSet={(nextSet) => {
             setState((prev) => ({ ...prev, pieceSet: nextSet }));
             playChessSound('tap', state.soundEnabled);
@@ -527,13 +573,18 @@ export default function App() {
                 : 'Equipped Classic Staunton pieces',
             );
           }}
-          soundEnabled={state.soundEnabled}
           onToggleSound={() =>
             setState((prev) => ({ ...prev, soundEnabled: !prev.soundEnabled }))
           }
           onClose={() => setOpenDrawer(null)}
           onResetAccount={handleResetAccount}
+          onNotify={notify}
         />
+
+        {/* Themed Initial Loading Splash Screen (PDF Page 1) */}
+        <AnimatePresence>
+          {showSplash && <SplashScreen onComplete={() => setShowSplash(false)} />}
+        </AnimatePresence>
 
         {/* Quiet Toast Feedback */}
         <AnimatePresence>

@@ -38,6 +38,20 @@ export const BADGE_ICONS = {
 } as const;
 
 /**
+ * 3x1 nano-banana sprite sheet slices — glossy 3D Profile achievement badges.
+ */
+export const ACHIEVEMENT_ICONS = {
+  flame: '/src/assets/sprites/ach_flame.png',
+  rook: '/src/assets/sprites/ach_rook.png',
+  crown: '/src/assets/sprites/ach_crown.png',
+} as const;
+
+/**
+ * Full-screen vertical loading/splash artwork (original EliteChess crimson fortress + chibi strategist).
+ */
+export const SPLASH_IMAGE = '/src/assets/images/elite_loading_splash_1797666125995.jpg';
+
+/**
  * 6x2 nano-banana sprite sheet slices — PDF-matched chunky flat-2D sticker chess pieces
  * (Pure white w/ dark ink contour & solid charcoal-black w/ crisp white sticker border).
  */
