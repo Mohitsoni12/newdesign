@@ -21,6 +21,44 @@ export const CLASS_META: Record<
   Elite: { color: '#D4A853', short: 'E', hourlyBonus: '75 / hr', range: '1900+' },
 };
 
+export interface AvatarConfig {
+  gender: 'male' | 'female';
+  skinColor: string;
+  faceShape: number; // 0..4
+  bodyStyle: number; // 0..4
+  eyeColor: string;
+  expression: number; // 0..11
+  hairColor: string;
+  hairStyle: number; // 0..9
+  facialHair: number; // 0..5
+  glassesStyle: number; // 0..4
+  glassesColor: string;
+  headwearStyle: number; // 0..4
+  headwearColor: string;
+  clothesStyle: number; // 0..3
+  clothesColor: string;
+  bgColor: string;
+}
+
+export const DEFAULT_AVATAR_CONFIG: AvatarConfig = {
+  gender: 'male',
+  skinColor: '#F3C9AE',
+  faceShape: 0,
+  bodyStyle: 1,
+  eyeColor: '#2B2427',
+  expression: 0,
+  hairColor: '#222126',
+  hairStyle: 0,
+  facialHair: 0,
+  glassesStyle: 0,
+  glassesColor: '#232227',
+  headwearStyle: 0,
+  headwearColor: '#AD303C',
+  clothesStyle: 1,
+  clothesColor: '#C93D4C',
+  bgColor: '#F5D8DC',
+};
+
 export interface BoardTheme {
   id: string;
   name: string;

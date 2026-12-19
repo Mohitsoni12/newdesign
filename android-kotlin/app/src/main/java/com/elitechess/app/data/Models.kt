@@ -188,8 +188,29 @@ data class RecentMatch(
 )
 
 @Serializable
+data class AvatarConfig(
+    val isFemale: Boolean = false,
+    val skinHex: Long = 0xFFF3C9AE,
+    val faceShape: Int = 0,
+    val bodyStyle: Int = 1,
+    val eyeHex: Long = 0xFF2B2427,
+    val expression: Int = 0,
+    val hairHex: Long = 0xFF222126,
+    val hairStyle: Int = 0,
+    val facialHair: Int = 0,
+    val glassesStyle: Int = 0,
+    val glassesHex: Long = 0xFF232227,
+    val headwearStyle: Int = 0,
+    val headwearHex: Long = 0xFFAD303C,
+    val clothesStyle: Int = 1,
+    val clothesHex: Long = 0xFFC93D4C,
+    val bgHex: Long = 0xFFF5D8DC
+)
+
+@Serializable
 data class AppState(
     val username: String = "eliteplayer",
+    val avatarConfig: AvatarConfig = AvatarConfig(),
     val playerClass: String = "Class C",
     val balance: Int = 1850,
     val streak: Int = 6,

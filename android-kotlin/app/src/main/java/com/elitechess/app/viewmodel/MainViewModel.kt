@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.elitechess.app.data.AppState
+import com.elitechess.app.data.AvatarConfig
 import com.elitechess.app.data.BoardTheme
 import com.elitechess.app.data.BotProfile
 import com.elitechess.app.data.ChatMessage
@@ -233,6 +234,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         updateState { it.copy(username = clean) }
         notify("Updated username to @$clean")
+    }
+
+    fun updateAvatarAndUsername(config: AvatarConfig, rawUsername: String) {
+        val clean = rawUsername.trim().replace(Regex("[^a-zA-Z0-9_]"), "").take(20)
+        val finalName = if (clean.length >= 3) clean else _appState.value.username
+        updateState { it.copy(avatarConfig = config, username = finalName) }
+        notify("Avatar & profile saved!")
     }
 
     fun addFriend(friend: FriendEntry) {

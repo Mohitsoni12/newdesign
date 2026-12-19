@@ -1,11 +1,15 @@
 package com.elitechess.app.ui.components
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -22,6 +26,8 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,17 +36,22 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import com.elitechess.app.data.BoardArrow
 import com.elitechess.app.data.BoardCrop
 import com.elitechess.app.data.BoardTheme
 import com.elitechess.app.data.PieceSetId
 import com.elitechess.app.engine.ChessBoardState
 import com.elitechess.app.engine.Piece
+import com.elitechess.app.engine.PieceColor
+import com.elitechess.app.engine.PieceType
 import com.elitechess.app.engine.Square
 import com.elitechess.app.ui.theme.EliteColors
 import kotlin.math.atan2
@@ -60,30 +71,54 @@ fun ChessBoardView(
     selectedSquare: String? = null,
     legalTargets: List<String> = emptyList(),
     highlightSquares: List<String> = emptyList(),
+    lastMoveFrom: String? = null,
+    lastMoveTo: String? = null,
     openRings: List<String> = emptyList(),
     arrows: List<BoardArrow> = emptyList(),
     badgeSquare: String? = null,
     badgeIsCorrect: Boolean? = null,
     onSquareTap: ((String) -> Unit)? = null
 ) {
-    val board = ChessBoardState.fromFen(fen)
-    val rows = if (crop != null) {
-        (crop.rowStart until (crop.rowStart + crop.size)).toList()
-    } else {
-        if (flipped) (7 downTo 0).toList() else (0..7).toList()
+    val board = remember(fen) { ChessBoardState.fromFen(fen) }
+    val rows = remember(crop, flipped) {
+        if (crop != null) {
+            (crop.rowStart until (crop.rowStart + crop.size)).toList()
+        } else {
+            if (flipped) (7 downTo 0).toList() else (0..7).toList()
+        }
     }
-    val cols = if (crop != null) {
-        (crop.colStart until (crop.colStart + crop.size)).toList()
-    } else {
-        if (flipped) (7 downTo 0).toList() else (0..7).toList()
+    val cols = remember(crop, flipped) {
+        if (crop != null) {
+            (crop.colStart until (crop.colStart + crop.size)).toList()
+        } else {
+            if (flipped) (7 downTo 0).toList() else (0..7).toList()
+        }
     }
 
-    Box(
+    // Smooth GPU glide animation progress (1f = at origin square, 0f = settled on destination square)
+    val moveProgress = remember { Animatable(0f) }
+    LaunchedEffect(fen, lastMoveFrom, lastMoveTo) {
+        if (lastMoveFrom != null && lastMoveTo != null && crop == null) {
+            moveProgress.snapTo(1f)
+            moveProgress.animateTo(
+                targetValue = 0f,
+                animationSpec = tween(durationMillis = 230, easing = FastOutSlowInEasing)
+            )
+        } else {
+            moveProgress.snapTo(0f)
+        }
+    }
+
+    val density = LocalDensity.current
+
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
             .aspectRatio(1f)
             .background(theme.borderColor)
     ) {
+        val cellPx = with(density) { (maxWidth / cols.size).toPx() }
+
         Column(modifier = Modifier.fillMaxSize()) {
             rows.forEachIndexed { rIdx, r ->
                 Row(
@@ -102,6 +137,29 @@ fun ChessBoardView(
                         val isRing = sqName in openRings
                         val piece: Piece? = board.pieceAt(r, c)
 
+                        // Compute glide origin if this square received the moving piece (or castled rook)
+                        val glideFromName: String? = if (piece != null && lastMoveFrom != null && lastMoveTo != null && crop == null) {
+                            when {
+                                sqName == lastMoveTo -> lastMoveFrom
+                                piece.type == PieceType.ROOK && lastMoveFrom == "e1" && lastMoveTo == "g1" && sqName == "f1" -> "h1"
+                                piece.type == PieceType.ROOK && lastMoveFrom == "e1" && lastMoveTo == "c1" && sqName == "d1" -> "a1"
+                                piece.type == PieceType.ROOK && lastMoveFrom == "e8" && lastMoveTo == "g8" && sqName == "f8" -> "h8"
+                                piece.type == PieceType.ROOK && lastMoveFrom == "e8" && lastMoveTo == "c8" && sqName == "d8" -> "a8"
+                                else -> null
+                            }
+                        } else null
+
+                        val glideFromSq = glideFromName?.let { Square.fromAlgebraic(it) }
+                        val deltaCols = if (glideFromSq != null) {
+                            val fromCIdx = cols.indexOf(glideFromSq.col)
+                            if (fromCIdx >= 0) fromCIdx - cIdx else 0
+                        } else 0
+                        val deltaRows = if (glideFromSq != null) {
+                            val fromRIdx = rows.indexOf(glideFromSq.row)
+                            if (fromRIdx >= 0) fromRIdx - rIdx else 0
+                        } else 0
+                        val isAnimatingPiece = (deltaCols != 0 || deltaRows != 0) && moveProgress.value > 0.001f
+
                         val bg = when {
                             isSelected || isHighlighted -> EliteColors.HighlightYellow.copy(alpha = 0.85f)
                             else -> baseColor
@@ -111,6 +169,7 @@ fun ChessBoardView(
                             modifier = Modifier
                                 .fillMaxHeight()
                                 .weight(1f)
+                                .zIndex(if (isAnimatingPiece) 10f else 0f)
                                 .background(bg)
                                 .then(
                                     if (interactive && onSquareTap != null) {
@@ -155,21 +214,35 @@ fun ChessBoardView(
                             }
 
                             if (piece != null) {
+                                val pieceModifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(2.dp)
+                                    .graphicsLayer {
+                                        if (deltaCols != 0 || deltaRows != 0) {
+                                            val p = moveProgress.value
+                                            translationX = deltaCols * cellPx * p
+                                            translationY = deltaRows * cellPx * p
+                                            val lift = 1f + 0.09f * p
+                                            scaleX = lift
+                                            scaleY = lift
+                                        }
+                                    }
+
                                 if (pieceSet == PieceSetId.ELITE_NATIVE) {
                                     Image(
                                         painter = painterResource(id = SpriteResources.piece(piece)),
                                         contentDescription = piece.spriteKey,
                                         contentScale = ContentScale.Fit,
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .padding(2.dp)
+                                        modifier = pieceModifier
                                     )
                                 } else {
-                                    Text(
-                                        text = SpriteResources.pieceSymbol(piece.spriteKey),
-                                        fontSize = 28.sp,
-                                        color = if (piece.color == com.elitechess.app.engine.PieceColor.WHITE) Color.White else Color(0xFF141418)
-                                    )
+                                    Box(modifier = pieceModifier, contentAlignment = Alignment.Center) {
+                                        Text(
+                                            text = SpriteResources.pieceSymbol(piece.spriteKey),
+                                            fontSize = 28.sp,
+                                            color = if (piece.color == PieceColor.WHITE) Color.White else Color(0xFF141418)
+                                        )
+                                    }
                                 }
                             }
 

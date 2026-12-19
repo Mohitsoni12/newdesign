@@ -256,21 +256,69 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
                   </span>
                 )}
 
-                {piece && (
-                  <motion.div
-                    key={`${sq}-${piece.color}-${piece.type}`}
-                    initial={{ scale: 0.92, opacity: 0.88 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
-                    className="relative z-10 w-full h-full flex items-center justify-center"
-                  >
-                    <ChessPiece
-                      color={piece.color}
-                      type={piece.type}
-                      className="w-full h-full"
-                    />
-                  </motion.div>
-                )}
+                {piece && (() => {
+                  let glideFrom: string | null = null;
+                  if (lastMove && !crop) {
+                    if (lastMove.to === sq) {
+                      glideFrom = lastMove.from;
+                    } else if (piece.type === 'r') {
+                      if (lastMove.from === 'e1' && lastMove.to === 'g1' && sq === 'f1') glideFrom = 'h1';
+                      else if (lastMove.from === 'e1' && lastMove.to === 'c1' && sq === 'd1') glideFrom = 'a1';
+                      else if (lastMove.from === 'e8' && lastMove.to === 'g8' && sq === 'f8') glideFrom = 'h8';
+                      else if (lastMove.from === 'e8' && lastMove.to === 'c8' && sq === 'd8') glideFrom = 'a8';
+                    }
+                  }
+
+                  let dxPct = 0;
+                  let dyPct = 0;
+                  if (glideFrom) {
+                    const fromF = FILES.indexOf(glideFrom[0]);
+                    const fromR = RANKS.indexOf(glideFrom[1]);
+                    const toF = FILES.indexOf(sq[0]);
+                    const toR = RANKS.indexOf(sq[1]);
+                    if (fromF !== -1 && fromR !== -1 && toF !== -1 && toR !== -1) {
+                      const fromCol = orientation === 'w' ? fromF : 7 - fromF;
+                      const fromRow = orientation === 'w' ? fromR : 7 - fromR;
+                      const toCol = orientation === 'w' ? toF : 7 - toF;
+                      const toRow = orientation === 'w' ? toR : 7 - toR;
+                      dxPct = (fromCol - toCol) * 100;
+                      dyPct = (fromRow - toRow) * 100;
+                    }
+                  }
+
+                  const isGliding = glideFrom !== null && (dxPct !== 0 || dyPct !== 0);
+
+                  return (
+                    <motion.div
+                      key={
+                        isGliding
+                          ? `glide-${glideFrom}-${sq}-${piece.color}-${piece.type}`
+                          : `${sq}-${piece.color}-${piece.type}`
+                      }
+                      initial={
+                        isGliding
+                          ? { x: `${dxPct}%`, y: `${dyPct}%`, scale: 1.08 }
+                          : false
+                      }
+                      animate={{ x: '0%', y: '0%', scale: 1 }}
+                      transition={
+                        isGliding
+                          ? { duration: 0.24, ease: [0.22, 1, 0.36, 1] }
+                          : { duration: 0.1 }
+                      }
+                      style={{ willChange: isGliding ? 'transform' : undefined }}
+                      className={`absolute inset-0 p-[3.5%] flex items-center justify-center pointer-events-none ${
+                        isGliding ? 'z-30' : 'z-10'
+                      }`}
+                    >
+                      <ChessPiece
+                        color={piece.color}
+                        type={piece.type}
+                        className="w-full h-full"
+                      />
+                    </motion.div>
+                  );
+                })()}
 
                 {/* Exact DESIGNSAMPLE.pdf p16 / p18 square corner badge */}
                 {badge && (

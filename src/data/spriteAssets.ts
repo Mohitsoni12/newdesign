@@ -47,6 +47,17 @@ export const ACHIEVEMENT_ICONS = {
 } as const;
 
 /**
+ * 5 distinct nano-banana chibi esports rank crest badges (Class D -> Elite).
+ */
+export const RANK_BADGES = {
+  'Class D': '/src/assets/sprites/rank_d.png',
+  'Class C': '/src/assets/sprites/rank_c.png',
+  'Class B': '/src/assets/sprites/rank_b.png',
+  'Class A': '/src/assets/sprites/rank_a.png',
+  Elite: '/src/assets/sprites/rank_elite.png',
+} as const;
+
+/**
  * Full-screen vertical loading/splash artwork (original EliteChess crimson fortress + chibi strategist).
  */
 export const SPLASH_IMAGE = '/src/assets/images/elite_loading_splash_1797666125995.jpg';

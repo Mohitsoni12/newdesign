@@ -25,14 +25,16 @@ import {
   UserPlus,
   Award,
 } from 'lucide-react';
-import { NEWTHEME_CSS_SNIPPET, PlayerClass } from '../data/eliteData';
+import { AvatarConfig, NEWTHEME_CSS_SNIPPET, PlayerClass } from '../data/eliteData';
 import {
   ACHIEVEMENT_ICONS,
   CHIBI_PORTRAITS,
   NATIVE_PIECE_SPRITES,
   PieceSetId,
+  RANK_BADGES,
   UI_ICONS,
 } from '../data/spriteAssets';
+import { AvatarRenderer, AvatarStudio } from './AvatarStudio';
 import { ChessPiece } from './ChessPieces';
 import { RecentMatch } from './HomeView';
 
@@ -55,6 +57,7 @@ interface AchievementDef {
 interface ProfileViewProps {
   open: boolean;
   username: string;
+  avatarConfig: AvatarConfig;
   playerClass: PlayerClass;
   streak: number;
   balance: number;
@@ -67,6 +70,7 @@ interface ProfileViewProps {
   recentMatches: RecentMatch[];
   onClose: () => void;
   onUpdateUsername: (name: string) => void;
+  onUpdateAvatar: (config: AvatarConfig) => void;
   onAddFriend: (friend: FriendEntry) => void;
   onRemoveFriend: (username: string) => void;
   onToggleEquipBadge: (badgeId: string) => void;
@@ -93,7 +97,10 @@ type ProfileMode = 'main' | 'friends' | 'settings' | 'achievements';
  * Deterministic crisp inline SVG QR-style matrix matching PDF Page 6,
  * with authentic 7x7 corner finders and a clean centered frame for our chibi avatar.
  */
-const ProfileQRCode: React.FC<{ seed: string }> = ({ seed }) => {
+const ProfileQRCode: React.FC<{ seed: string; avatarConfig: AvatarConfig }> = ({
+  seed,
+  avatarConfig,
+}) => {
   const size = 21;
   const cells = useMemo(() => {
     let h = 2166136261;
@@ -149,15 +156,12 @@ const ProfileQRCode: React.FC<{ seed: string }> = ({ seed }) => {
           <circle key={`${c.x}-${c.y}`} cx={c.x + 0.5} cy={c.y + 0.5} r={0.44} fill="#2D1519" />
         ))}
       </svg>
-      {/* Centered transparent chibi emblem matching PDF Page 6 */}
-      <div className="absolute w-12 h-12 rounded-xl bg-[#FCEBED] border-2 border-white shadow-sm flex items-end justify-center overflow-hidden">
-        <img
-          src={CHIBI_PORTRAITS.calm}
-          alt=""
-          aria-hidden="true"
-          referrerPolicy="no-referrer"
-          className="w-11 h-11 object-contain object-bottom"
-        />
+      {/* Centered custom avatar emblem matching PDF Page 6 */}
+      <div
+        className="absolute w-12 h-12 rounded-xl border-2 border-white shadow-sm flex items-end justify-center overflow-hidden"
+        style={{ backgroundColor: avatarConfig.bgColor }}
+      >
+        <AvatarRenderer config={avatarConfig} className="w-11 h-11" />
       </div>
     </div>
   );
@@ -185,6 +189,7 @@ const EmptyFriendSlot: React.FC<{ onClick: () => void }> = ({ onClick }) => (
 export const ProfileView: React.FC<ProfileViewProps> = ({
   open,
   username,
+  avatarConfig,
   playerClass,
   streak,
   balance,
@@ -197,6 +202,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   recentMatches,
   onClose,
   onUpdateUsername,
+  onUpdateAvatar,
   onAddFriend,
   onRemoveFriend,
   onToggleEquipBadge,
@@ -206,6 +212,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   onNotify,
 }) => {
   const [mode, setMode] = useState<ProfileMode>('main');
+  const [showAvatarStudio, setShowAvatarStudio] = useState(false);
   const [showEditName, setShowEditName] = useState(false);
   const [draftName, setDraftName] = useState(username);
   const [showShareQR, setShowShareQR] = useState(false);
@@ -323,39 +330,48 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         {/* ==================== MAIN PROFILE (PDF Pages 3 & 4) ==================== */}
         {mode === 'main' && (
           <>
-            {/* Blush-rose pastel header matching PDF Page 3 */}
-            <div className="relative bg-[#F5D8DC] px-5 pt-4 pb-6 text-[#220B0F] shrink-0 safe-pt">
+            {/* Custom colored pastel header matching PDF Page 3 & Avatar Studio */}
+            <div
+              className="relative px-5 pt-4 pb-6 text-[#220B0F] shrink-0 safe-pt transition-colors duration-200"
+              style={{ backgroundColor: avatarConfig.bgColor }}
+            >
               <div className="flex items-center justify-between gap-3 mb-4">
                 <div className="flex items-center gap-3 min-w-0">
                   <button
                     type="button"
                     onClick={resetAndClose}
-                    className="w-9 h-9 rounded-xl bg-white/85 hover:bg-white border border-[#E4C2C8] border-b-[3px] border-b-[#CAA0A7] flex items-center justify-center text-[#220B0F] shrink-0 cursor-pointer active:translate-y-[1px]"
+                    className="w-9 h-9 rounded-xl bg-white/85 hover:bg-white border border-black/10 border-b-[3px] border-b-black/20 flex items-center justify-center text-[#220B0F] shrink-0 cursor-pointer active:translate-y-[1px]"
                     aria-label="Back"
                   >
                     <ChevronLeft className="w-5 h-5" strokeWidth={2.8} />
                   </button>
-                  <h2 className="font-display text-lg font-extrabold tracking-tight truncate">
-                    {username}
-                  </h2>
-                </div>
-
-                <div className="flex items-center gap-2 shrink-0">
                   <button
                     type="button"
                     onClick={() => {
                       setDraftName(username);
                       setShowEditName(true);
                     }}
-                    className="w-9 h-9 rounded-xl bg-white/70 hover:bg-white flex items-center justify-center text-[#220B0F] cursor-pointer"
-                    aria-label="Edit profile"
+                    className="font-display text-lg font-extrabold tracking-tight truncate hover:underline cursor-pointer"
+                    title="Edit username"
+                  >
+                    {username}
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setShowAvatarStudio(true)}
+                    className="w-9 h-9 rounded-xl bg-white/80 hover:bg-white border border-black/10 flex items-center justify-center text-[#220B0F] cursor-pointer"
+                    aria-label="Customize avatar"
+                    title="Customize Avatar Studio"
                   >
                     <Pencil className="w-4 h-4" strokeWidth={2.4} />
                   </button>
                   <button
                     type="button"
                     onClick={() => setMode('settings')}
-                    className="w-9 h-9 rounded-xl bg-white/70 hover:bg-white flex items-center justify-center text-[#220B0F] cursor-pointer"
+                    className="w-9 h-9 rounded-xl bg-white/80 hover:bg-white border border-black/10 flex items-center justify-center text-[#220B0F] cursor-pointer"
                     aria-label="Open settings"
                   >
                     <Settings className="w-5 h-5" strokeWidth={2.2} />
@@ -380,19 +396,22 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   </span>
                 </div>
 
-                {/* Centered transparent COTE chibi inside lighter blush halo */}
-                <div className="relative w-32 h-32 flex items-end justify-center shrink-0">
+                {/* Centered customizable interactive Avatar (tap to open Avatar Studio!) */}
+                <button
+                  type="button"
+                  onClick={() => setShowAvatarStudio(true)}
+                  className="relative w-32 h-32 flex items-end justify-center shrink-0 cursor-pointer group"
+                  aria-label="Tap to customize your avatar"
+                >
                   <span
-                    className="absolute inset-0 rounded-full bg-[#FCEBED] border border-white/60"
+                    className="absolute inset-0 rounded-full bg-white/35 border border-white/60 group-hover:scale-105 transition-transform"
                     aria-hidden="true"
                   />
-                  <img
-                    src={CHIBI_PORTRAITS.happy}
-                    alt={`${username} avatar`}
-                    referrerPolicy="no-referrer"
-                    className="relative z-10 w-[122px] h-[122px] object-contain object-bottom drop-shadow-[0_6px_12px_rgba(92,26,35,0.22)]"
+                  <AvatarRenderer
+                    config={avatarConfig}
+                    className="relative z-10 w-[124px] h-[124px] drop-shadow-[0_6px_12px_rgba(30,10,16,0.22)]"
                   />
-                </div>
+                </button>
 
                 {/* 3 stacked beveled '+' badge slots matching PDF Page 3 right */}
                 <div className="flex flex-col gap-1.5 shrink-0">
@@ -517,10 +536,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   </div>
 
                   <div className="flex items-center gap-2.5">
-                    <div className="w-6 h-6 shrink-0 flex items-center justify-center opacity-80">
-                      <ChessPiece color="b" type="p" pieceSet={pieceSet} />
-                    </div>
-                    <span className="text-sm font-extrabold text-[#C4BDC1]">{playerClass}</span>
+                    <img
+                      src={RANK_BADGES[playerClass]}
+                      alt={playerClass}
+                      referrerPolicy="no-referrer"
+                      className="w-7 h-7 object-contain shrink-0"
+                    />
+                    <span className="text-sm font-extrabold text-[#F5D8DC]">{playerClass}</span>
                   </div>
                 </div>
               </section>
@@ -1204,7 +1226,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 </h3>
                 <p className="text-xs font-extrabold text-[#5E2831] mt-1 mb-4">@{username}</p>
 
-                <ProfileQRCode seed={username} />
+                <ProfileQRCode seed={username} avatarConfig={avatarConfig} />
 
                 <div className="mt-4 flex items-center gap-2">
                   <div className="w-7 h-7 rounded-lg bg-[#AD303C] flex items-end justify-center overflow-hidden shadow-xs">
@@ -1284,6 +1306,22 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           </div>
         )}
       </div>
+
+      {/* Interactive 9-tab Avatar Studio Customizer (PDF Pages 2–18) */}
+      <AvatarStudio
+        open={showAvatarStudio}
+        initialConfig={avatarConfig}
+        username={username}
+        onClose={() => setShowAvatarStudio(false)}
+        onSave={(nextConfig, nextName) => {
+          onUpdateAvatar(nextConfig);
+          if (nextName !== username) {
+            onUpdateUsername(nextName);
+          }
+          setShowAvatarStudio(false);
+          onNotify('Avatar & profile updated!');
+        }}
+      />
     </div>
   );
 };

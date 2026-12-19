@@ -60,4 +60,14 @@ object SpriteResources {
         "ach-rook" -> R.drawable.ach_rook
         else -> R.drawable.ach_crown
     }
+
+    @DrawableRes
+    fun rankBadge(tier: String): Int = when (tier) {
+        "Class D" -> R.drawable.rank_d
+        "Class C" -> R.drawable.rank_c
+        "Class B" -> R.drawable.rank_b
+        "Class A" -> R.drawable.rank_a
+        "Elite" -> R.drawable.rank_elite
+        else -> R.drawable.rank_d
+    }
 }

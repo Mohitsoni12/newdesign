@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
-import { ArrowLeft, Flag, RotateCcw, RefreshCw, List, X } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ArrowLeft, Flag, RotateCcw, RefreshCw, List, X, Trophy, Crown, Eye } from 'lucide-react';
 import { BoardTheme, BotProfile, CLASS_META } from '../data/eliteData';
+import { CHIBI_PORTRAITS, RANK_BADGES } from '../data/spriteAssets';
 import { ChessBoard } from './ChessBoard';
 import { playChessSound } from '../utils/audio';
 
@@ -95,6 +97,7 @@ export const PlayArena: React.FC<PlayArenaProps> = ({
   const [whiteTime, setWhiteTime] = useState(300);
   const [blackTime, setBlackTime] = useState(300);
   const [showMoves, setShowMoves] = useState(false);
+  const [inspectingBoard, setInspectingBoard] = useState(false);
   const [gameResult, setGameResult] = useState<{
     outcome: 'win' | 'loss' | 'draw';
     reason: string;
@@ -220,6 +223,7 @@ export const PlayArena: React.FC<PlayArenaProps> = ({
     setWhiteTime(300);
     setBlackTime(300);
     setGameResult(null);
+    setInspectingBoard(false);
     playChessSound('tap', soundEnabled);
   };
 
@@ -442,45 +446,151 @@ export const PlayArena: React.FC<PlayArenaProps> = ({
         </div>
       )}
 
-      {/* Game Over summary modal */}
-      {gameResult && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-          <div className="w-full max-w-sm rounded-2xl bg-[#151418] border border-[#2C2831] p-6 text-center space-y-4 animate-soft-pop">
-            <h2 className="font-display text-2xl font-bold text-[#F7F3F4]">
-              {gameResult.outcome === 'win'
-                ? 'Victory'
-                : gameResult.outcome === 'draw'
-                  ? 'Draw'
-                  : 'Game Over'}
-            </h2>
-            <p className="text-sm text-[#A39BA0]">
-              {gameResult.reason} · vs {bot.username}
-            </p>
-            <div className="py-3 rounded-xl bg-[#1E1C22] border border-[#2C2831]">
-              <div className="text-xs text-[#766F74]">Match Points Earned</div>
-              <div className="font-clock text-2xl font-bold text-[#F5EBED] mt-1">
-                +{gameResult.reward} $CHESS
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-2.5 pt-1">
-              <button
-                type="button"
-                onClick={onExit}
-                className="py-3 rounded-xl bg-[#1E1C22] hover:bg-[#2C2831] text-sm font-semibold text-[#F7F3F4] transition-colors cursor-pointer"
-              >
-                Home
-              </button>
-              <button
-                type="button"
-                onClick={handleReset}
-                className="py-3 rounded-xl bg-[#AD303C] hover:bg-[#B63643] text-sm font-semibold text-white transition-colors cursor-pointer"
-              >
-                Play Again
-              </button>
-            </div>
-          </div>
+      {/* Floating pill when inspecting final checkmate board */}
+      {gameResult && inspectingBoard && (
+        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50">
+          <button
+            type="button"
+            onClick={() => setInspectingBoard(false)}
+            className="btn-3d-rose px-5 py-2.5 rounded-2xl text-xs font-extrabold flex items-center gap-2 shadow-2xl cursor-pointer"
+          >
+            <Trophy className="w-4 h-4" />
+            <span>Show Match Result</span>
+          </button>
         </div>
       )}
+
+      {/* Animated Checkmate / Victory / Defeat / Draw Dialog */}
+      <AnimatePresence>
+        {gameResult && !inspectingBoard && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9, y: 18 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94, y: 10 }}
+              transition={{ type: 'spring', stiffness: 360, damping: 26 }}
+              className={`relative w-full max-w-sm rounded-3xl bg-[#131317] border overflow-hidden shadow-[0_28px_70px_rgba(0,0,0,0.75)] ${
+                gameResult.outcome === 'win'
+                  ? 'border-[#4ADE80]/50'
+                  : gameResult.outcome === 'draw'
+                    ? 'border-[#C93D4C]/45'
+                    : 'border-[#F87171]/50'
+              }`}
+            >
+              {/* Top hero banner */}
+              <div
+                className={`relative px-6 pt-6 pb-5 text-center overflow-hidden ${
+                  gameResult.outcome === 'win'
+                    ? 'bg-gradient-to-b from-[#173624] via-[#131D18] to-[#131317]'
+                    : gameResult.outcome === 'draw'
+                      ? 'bg-gradient-to-b from-[#2A1920] via-[#1A1419] to-[#131317]'
+                      : 'bg-gradient-to-b from-[#3A141C] via-[#1F1216] to-[#131317]'
+                }`}
+              >
+                <div className="mx-auto w-24 h-24 rounded-full bg-[#0B0B0E]/70 border border-white/10 flex items-end justify-center overflow-hidden mb-3 shadow-xl">
+                  <img
+                    src={
+                      gameResult.outcome === 'win'
+                        ? CHIBI_PORTRAITS.happy
+                        : gameResult.outcome === 'draw'
+                          ? CHIBI_PORTRAITS.calm
+                          : CHIBI_PORTRAITS.thinking
+                    }
+                    alt=""
+                    aria-hidden="true"
+                    referrerPolicy="no-referrer"
+                    className="w-22 h-22 object-contain object-bottom"
+                  />
+                </div>
+
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider mb-1.5 bg-black/45 border border-white/10 text-[#F5D8DC]">
+                  {gameResult.outcome === 'win' ? (
+                    <Crown className="w-3.5 h-3.5 text-[#FBBF24]" />
+                  ) : (
+                    <Trophy className="w-3.5 h-3.5 text-[#F06B78]" />
+                  )}
+                  <span>{gameResult.reason}</span>
+                </div>
+
+                <h2 className="font-display text-2xl font-black text-white tracking-tight">
+                  {gameResult.reason.toLowerCase().includes('checkmate')
+                    ? gameResult.outcome === 'win'
+                      ? 'Checkmate! You Win'
+                      : 'Checkmate! You Lost'
+                    : gameResult.outcome === 'win'
+                      ? 'Victory!'
+                      : gameResult.outcome === 'draw'
+                        ? 'Match Drawn'
+                        : 'Defeat'}
+                </h2>
+
+                <div className="mt-1.5 flex items-center justify-center gap-2 text-xs text-[#A69FA4]">
+                  <img
+                    src={RANK_BADGES[bot.tier]}
+                    alt=""
+                    aria-hidden="true"
+                    referrerPolicy="no-referrer"
+                    className="w-5 h-5 object-contain"
+                  />
+                  <span>
+                    vs <strong className="text-white">{bot.username}</strong> ({bot.rating})
+                  </span>
+                </div>
+              </div>
+
+              {/* Match stats + reward */}
+              <div className="px-6 pb-6 space-y-4">
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="py-3 px-3 rounded-2xl bg-[#1A1A20] border border-[#26252D] text-center">
+                    <div className="text-[11px] text-[#8E878E] font-semibold">Moves Played</div>
+                    <div className="font-clock text-xl font-extrabold text-white mt-0.5">
+                      {Math.max(1, Math.ceil(history.length / 2))}
+                    </div>
+                  </div>
+                  <div className="py-3 px-3 rounded-2xl bg-[#1A1A20] border border-[#C93D4C]/35 text-center">
+                    <div className="text-[11px] text-[#8E878E] font-semibold">Reward</div>
+                    <div className="font-clock text-xl font-extrabold text-[#F06B78] mt-0.5">
+                      +{gameResult.reward}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={onExit}
+                    className="btn-3d-dark py-3 rounded-2xl text-sm font-extrabold cursor-pointer"
+                  >
+                    Home
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="btn-3d-rose py-3 rounded-2xl text-sm font-extrabold cursor-pointer"
+                  >
+                    Play Again
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setInspectingBoard(true)}
+                  className="w-full py-2 text-xs font-bold text-[#A69FA4] hover:text-white flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  <span>Inspect Final Position</span>
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

@@ -77,9 +77,12 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.elitechess.app.R
 import com.elitechess.app.data.AppState
+import com.elitechess.app.data.AvatarConfig
 import com.elitechess.app.data.EliteCatalog
 import com.elitechess.app.data.FriendEntry
 import com.elitechess.app.data.PieceSetId
+import com.elitechess.app.ui.components.AvatarRenderer
+import com.elitechess.app.ui.components.AvatarStudioModal
 import com.elitechess.app.ui.components.BeveledButton
 import com.elitechess.app.ui.components.ButtonTone
 import com.elitechess.app.ui.components.CardSurface
@@ -105,6 +108,7 @@ fun ProfileModal(
     state: AppState,
     onClose: () -> Unit,
     onUpdateUsername: (String) -> Unit,
+    onUpdateAvatarAndUsername: (AvatarConfig, String) -> Unit,
     onAddFriend: (FriendEntry) -> Unit,
     onRemoveFriend: (String) -> Unit,
     onToggleEquipBadge: (String) -> Unit,
@@ -117,6 +121,7 @@ fun ProfileModal(
     val clipboard = LocalClipboardManager.current
 
     var mode by remember { mutableStateOf(ProfileMode.MAIN) }
+    var showAvatarStudio by remember { mutableStateOf(false) }
     var showEditName by remember { mutableStateOf(false) }
     var draftName by remember(state.username) { mutableStateOf(state.username) }
     var showShareQR by remember { mutableStateOf(false) }
@@ -158,12 +163,12 @@ fun ProfileModal(
             when (mode) {
                 ProfileMode.MAIN -> {
                     LazyColumn(modifier = Modifier.fillMaxSize()) {
-                        // Blush-rose pastel header matching PDF Page 3
+                        // Custom pastel header matching PDF Page 3 & Avatar Studio
                         item {
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .background(EliteColors.BlushHeader)
+                                    .background(Color(state.avatarConfig.bgHex))
                                     .padding(horizontal = 18.dp, vertical = 16.dp)
                             ) {
                                 Row(
@@ -181,7 +186,7 @@ fun ProfileModal(
                                                 .size(38.dp)
                                                 .clip(RoundedCornerShape(12.dp))
                                                 .background(Color.White.copy(alpha = 0.85f))
-                                                .border(1.dp, EliteColors.BlushSlotBorder, RoundedCornerShape(12.dp))
+                                                .border(1.dp, Color.Black.copy(alpha = 0.12f), RoundedCornerShape(12.dp))
                                                 .clickable { onClose() },
                                             contentAlignment = Alignment.Center
                                         ) {
@@ -192,7 +197,11 @@ fun ProfileModal(
                                             fontFamily = DisplayFont,
                                             fontWeight = FontWeight.ExtraBold,
                                             fontSize = 19.sp,
-                                            color = EliteColors.BlushInk
+                                            color = EliteColors.BlushInk,
+                                            modifier = Modifier.clickable {
+                                                draftName = state.username
+                                                showEditName = true
+                                            }
                                         )
                                     }
 
@@ -201,20 +210,17 @@ fun ProfileModal(
                                             modifier = Modifier
                                                 .size(38.dp)
                                                 .clip(RoundedCornerShape(12.dp))
-                                                .background(Color.White.copy(alpha = 0.72f))
-                                                .clickable {
-                                                    draftName = state.username
-                                                    showEditName = true
-                                                },
+                                                .background(Color.White.copy(alpha = 0.80f))
+                                                .clickable { showAvatarStudio = true },
                                             contentAlignment = Alignment.Center
                                         ) {
-                                            Icon(Icons.Default.Edit, contentDescription = "Edit username", tint = EliteColors.BlushInk, modifier = Modifier.size(18.dp))
+                                            Icon(Icons.Default.Edit, contentDescription = "Customize avatar", tint = EliteColors.BlushInk, modifier = Modifier.size(18.dp))
                                         }
                                         Box(
                                             modifier = Modifier
                                                 .size(38.dp)
                                                 .clip(RoundedCornerShape(12.dp))
-                                                .background(Color.White.copy(alpha = 0.72f))
+                                                .background(Color.White.copy(alpha = 0.80f))
                                                 .clickable { mode = ProfileMode.SETTINGS },
                                             contentAlignment = Alignment.Center
                                         ) {
@@ -251,23 +257,23 @@ fun ProfileModal(
                                         }
                                     }
 
-                                    // Centered transparent chibi in halo
+                                    // Centered customizable interactive Avatar (tap to open Avatar Studio)
                                     Box(
-                                        modifier = Modifier.size(124.dp),
+                                        modifier = Modifier
+                                            .size(124.dp)
+                                            .clickable { showAvatarStudio = true },
                                         contentAlignment = Alignment.BottomCenter
                                     ) {
                                         Box(
                                             modifier = Modifier
                                                 .fillMaxSize()
                                                 .clip(CircleShape)
-                                                .background(EliteColors.BlushHalo)
+                                                .background(Color.White.copy(alpha = 0.35f))
                                                 .border(1.5.dp, Color.White.copy(alpha = 0.7f), CircleShape)
                                         )
-                                        Image(
-                                            painter = painterResource(id = R.drawable.chibi_happy),
-                                            contentDescription = "Avatar",
-                                            contentScale = ContentScale.Fit,
-                                            modifier = Modifier.size(116.dp)
+                                        AvatarRenderer(
+                                            config = state.avatarConfig,
+                                            modifier = Modifier.size(120.dp)
                                         )
                                     }
 
@@ -364,8 +370,8 @@ fun ProfileModal(
                                             Text("${state.balance} total score", fontFamily = MonoFont, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, color = Color.White)
                                         }
                                         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                            Image(painterResource(id = R.drawable.piece_bp), contentDescription = null, modifier = Modifier.size(24.dp))
-                                            Text(state.playerClass, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, color = Color(0xFFC4BDC1))
+                                            Image(painterResource(id = SpriteResources.rankBadge(state.playerClass)), contentDescription = state.playerClass, modifier = Modifier.size(28.dp))
+                                            Text(state.playerClass, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, color = Color(0xFFF5D8DC))
                                         }
                                     }
                                 }
@@ -984,6 +990,19 @@ fun ProfileModal(
                 TextButton(onClick = { showEditName = false }) {
                     Text("Cancel", color = EliteColors.TextSecondary)
                 }
+            }
+        )
+    }
+
+    // Interactive 9-tab Avatar Studio Customizer (PDF Pages 2–18)
+    if (showAvatarStudio) {
+        AvatarStudioModal(
+            initialConfig = state.avatarConfig,
+            initialUsername = state.username,
+            onDismiss = { showAvatarStudio = false },
+            onSave = { cfg, name ->
+                onUpdateAvatarAndUsername(cfg, name)
+                showAvatarStudio = false
             }
         )
     }

@@ -70,6 +70,7 @@ fun TrainScreen(
     var selectedSq by remember(puzzle.id) { mutableStateOf<String?>(null) }
     var hearts by remember(puzzle.id) { mutableIntStateOf(3) }
     var feedback by remember(puzzle.id) { mutableStateOf<String?>(null) } // "correct", "wrong", "hint", null
+    var lastFromSquare by remember(puzzle.id) { mutableStateOf<String?>(null) }
     var lastSquare by remember(puzzle.id) { mutableStateOf<String?>(null) }
 
     val boardState = ChessBoardState.fromFen(boardFen)
@@ -93,6 +94,7 @@ fun TrainScreen(
                     if (chosen != null) {
                         val (next, rec) = boardState.applyMove(chosen)
                         boardFen = next.toFen()
+                        lastFromSquare = fromSq.algebraic
                         lastSquare = sqName
                         selectedSq = null
                         if (rec.san == puzzle.solutionSan) {
@@ -199,7 +201,9 @@ fun TrainScreen(
                     showCoords = true,
                     selectedSquare = selectedSq,
                     legalTargets = legalTargets,
-                    highlightSquares = listOfNotNull(lastSquare),
+                    highlightSquares = listOfNotNull(lastFromSquare, lastSquare),
+                    lastMoveFrom = lastFromSquare,
+                    lastMoveTo = lastSquare,
                     badgeSquare = lastSquare,
                     badgeIsCorrect = when (feedback) {
                         "correct" -> true
@@ -223,6 +227,7 @@ fun TrainScreen(
                             onClick = {
                                 boardFen = puzzle.fen
                                 selectedSq = null
+                                lastFromSquare = null
                                 lastSquare = null
                                 feedback = null
                                 if (hearts == 0) hearts = 3

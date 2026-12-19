@@ -2,6 +2,8 @@ package com.elitechess.app.ui
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -34,10 +36,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.ColorMatrix
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -46,8 +46,8 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.elitechess.app.R
 import com.elitechess.app.data.NavTab
+import com.elitechess.app.ui.components.AvatarRenderer
 import com.elitechess.app.ui.components.SpriteResources
 import com.elitechess.app.ui.screens.ChatScreen
 import com.elitechess.app.ui.screens.CoursesScreen
@@ -120,16 +120,14 @@ fun EliteChessApp(vm: MainViewModel = viewModel()) {
                                 modifier = Modifier
                                     .size(36.dp)
                                     .clip(RoundedCornerShape(12.dp))
-                                    .background(EliteColors.BlushHeader)
-                                    .border(1.dp, EliteColors.BlushSlotBorder, RoundedCornerShape(12.dp))
+                                    .background(Color(state.avatarConfig.bgHex))
+                                    .border(1.dp, Color.White.copy(alpha = 0.28f), RoundedCornerShape(12.dp))
                                     .clickable { vm.openOverlay("profile") },
                                 contentAlignment = Alignment.BottomCenter
                             ) {
-                                Image(
-                                    painter = painterResource(id = R.drawable.chibi_happy),
-                                    contentDescription = "Profile",
-                                    contentScale = ContentScale.Fit,
-                                    modifier = Modifier.size(32.dp)
+                                AvatarRenderer(
+                                    config = state.avatarConfig,
+                                    modifier = Modifier.size(36.dp)
                                 )
                             }
                         }
@@ -150,9 +148,13 @@ fun EliteChessApp(vm: MainViewModel = viewModel()) {
                             .padding(horizontal = 8.dp, vertical = 8.dp),
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        val grayMatrix = ColorMatrix().apply { setToSaturation(0.35f) }
                         NavTab.entries.forEach { tab ->
                             val active = activeTab == tab
+                            val iconScale by animateFloatAsState(
+                                targetValue = if (active) 1.09f else 1f,
+                                animationSpec = tween(durationMillis = 150),
+                                label = "nav_icon_scale"
+                            )
                             Column(
                                 modifier = Modifier
                                     .weight(1f)
@@ -172,16 +174,16 @@ fun EliteChessApp(vm: MainViewModel = viewModel()) {
                                 Image(
                                     painter = painterResource(id = SpriteResources.navIcon(tab)),
                                     contentDescription = tab.label,
-                                    colorFilter = if (active) null else ColorFilter.colorMatrix(grayMatrix),
                                     modifier = Modifier
                                         .size(28.dp)
-                                        .alpha(if (active) 1f else 0.55f)
+                                        .scale(iconScale)
+                                        .alpha(if (active) 1f else 0.92f)
                                 )
                                 Text(
                                     text = tab.label,
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (active) EliteColors.RoseAccent else Color(0xFF847E83),
+                                    color = if (active) Color(0xFFFF8592) else Color(0xFFCFC7CD),
                                     maxLines = 1
                                 )
                             }
@@ -197,7 +199,7 @@ fun EliteChessApp(vm: MainViewModel = viewModel()) {
             ) {
                 AnimatedContent(
                     targetState = activeTab,
-                    transitionSpec = { fadeIn() togetherWith fadeOut() },
+                    transitionSpec = { fadeIn(tween(140)) togetherWith fadeOut(tween(110)) },
                     label = "tab_switch"
                 ) { tab ->
                     when (tab) {
@@ -225,7 +227,9 @@ fun EliteChessApp(vm: MainViewModel = viewModel()) {
                         NavTab.CHAT -> ChatScreen(
                             state = state,
                             onSendMessage = { room, text -> vm.sendChatMessage(room, text) },
-                            onBlockUser = { vm.blockUser(it) }
+                            onBlockUser = { vm.blockUser(it) },
+                            onAcceptChallenge = { bot -> vm.startBotGame(bot) },
+                            onNotify = { vm.notify(it) }
                         )
                         NavTab.TOURNAMENT -> TournamentScreen(
                             state = state,
@@ -265,6 +269,7 @@ fun EliteChessApp(vm: MainViewModel = viewModel()) {
                 state = state,
                 onClose = { vm.openOverlay(null) },
                 onUpdateUsername = { vm.updateUsername(it) },
+                onUpdateAvatarAndUsername = { cfg, name -> vm.updateAvatarAndUsername(cfg, name) },
                 onAddFriend = { vm.addFriend(it) },
                 onRemoveFriend = { vm.removeFriend(it) },
                 onToggleEquipBadge = { vm.toggleEquipBadge(it) },

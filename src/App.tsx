@@ -9,12 +9,14 @@ import {
   Coins,
 } from 'lucide-react';
 import {
+  AvatarConfig,
   BOARD_THEMES,
   BOTS,
   BoardTheme,
   BotProfile,
   ChatMessage,
   ChatRoomId,
+  DEFAULT_AVATAR_CONFIG,
   EmpireTile,
   INITIAL_CHAT_MESSAGES,
   INITIAL_EMPIRE_TILES,
@@ -29,15 +31,18 @@ import { TournamentView } from './components/TournamentView';
 import { PlayArena } from './components/PlayArena';
 import { EmpireDrawer, StoreDrawer } from './components/HubDrawers';
 import { FriendEntry, ProfileView } from './components/ProfileView';
+import { AvatarRenderer } from './components/AvatarStudio';
+import { LandingView } from './components/LandingView';
 import { SplashScreen } from './components/SplashScreen';
 import { PieceSetProvider } from './components/ChessPieces';
-import { CHIBI_PORTRAITS, PieceSetId, UI_ICONS } from './data/spriteAssets';
+import { PieceSetId, UI_ICONS } from './data/spriteAssets';
 import { playChessSound } from './utils/audio';
 
 const STORAGE_KEY = 'elitechess_newtheme_state_v1';
 
 interface SavedState {
   username: string;
+  avatarConfig: AvatarConfig;
   balance: number;
   streak: number;
   activeThemeId: string;
@@ -64,6 +69,7 @@ const DEFAULT_MATCHES: RecentMatch[] = [
 
 const DEFAULT_STATE: SavedState = {
   username: 'eliteplayer',
+  avatarConfig: DEFAULT_AVATAR_CONFIG,
   balance: 1850,
   streak: 6,
   activeThemeId: 'theme-rose-crimson',
@@ -92,7 +98,14 @@ function loadState(): SavedState {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_STATE;
     const parsed = JSON.parse(raw) as Partial<SavedState>;
-    return { ...DEFAULT_STATE, ...parsed };
+    return {
+      ...DEFAULT_STATE,
+      ...parsed,
+      avatarConfig: {
+        ...DEFAULT_AVATAR_CONFIG,
+        ...(parsed.avatarConfig ?? {}),
+      },
+    };
   } catch {
     return DEFAULT_STATE;
   }
@@ -116,7 +129,8 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<NavTab>('home');
   const [playingBot, setPlayingBot] = useState<BotProfile | null>(null);
   const [openDrawer, setOpenDrawer] = useState<'store' | 'empire' | 'profile' | null>(null);
-  const [showSplash, setShowSplash] = useState(true);
+  const [showLanding, setShowLanding] = useState(true);
+  const [showSplash, setShowSplash] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   const playerClass: PlayerClass = 'Class C';
@@ -288,6 +302,24 @@ export default function App() {
   // On mobile, DESIGNSAMPLE.pdf lets Courses, Train, Chat & Tournament own the full top edge cleanly
   const showMobileHeader = activeTab === 'home';
 
+  const handleLaunchFromLanding = (initialTab: NavTab = 'home') => {
+    setActiveTab(initialTab);
+    setShowLanding(false);
+    setShowSplash(true);
+    playChessSound('tap', state.soundEnabled);
+    window.scrollTo({ top: 0 });
+  };
+
+  if (showLanding) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <PieceSetProvider value={state.pieceSet}>
+          <LandingView onLaunchApp={handleLaunchFromLanding} />
+        </PieceSetProvider>
+      </MotionConfig>
+    );
+  }
+
   return (
     <MotionConfig reducedMotion="user">
       <PieceSetProvider value={state.pieceSet}>
@@ -340,16 +372,11 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setOpenDrawer('profile')}
-                className="w-9 h-9 rounded-xl bg-[#F5D8DC] hover:bg-[#FCEBED] border border-[#DFB9BF] flex items-end justify-center overflow-hidden cursor-pointer transition-colors"
-                aria-label="Open profile and settings"
+                className="w-9 h-9 rounded-xl border border-white/25 flex items-end justify-center overflow-hidden cursor-pointer transition-transform active:scale-95"
+                style={{ backgroundColor: state.avatarConfig.bgColor }}
+                aria-label="Open profile and avatar studio"
               >
-                <img
-                  src={CHIBI_PORTRAITS.happy}
-                  alt=""
-                  aria-hidden="true"
-                  referrerPolicy="no-referrer"
-                  className="w-8 h-8 object-contain object-bottom"
-                />
+                <AvatarRenderer config={state.avatarConfig} className="w-9 h-9" />
               </button>
             </div>
           </div>
@@ -361,91 +388,92 @@ export default function App() {
             activeTab === 'courses' ? 'pt-0 lg:pt-6' : 'pt-4 lg:pt-6'
           } pb-[84px] lg:pb-8 safe-pt`}
         >
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeTab}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-            >
-              {activeTab === 'home' && (
-                <HomeView
-                  activeTheme={activeTheme}
-                  streak={state.streak}
-                  balance={state.balance}
-                  completedNodeIds={state.completedNodeIds}
-                  solvedPuzzles={state.solvedPuzzles}
-                  recentMatches={state.recentMatches}
-                  onPlayQuick={handlePlayQuick}
-                  onNavigate={handleSelectTab}
-                  onOpenEmpire={() => setOpenDrawer('empire')}
-                  onOpenStore={() => setOpenDrawer('store')}
-                  onOpenProfile={() => setOpenDrawer('profile')}
-                />
-              )}
+          <motion.div
+            key={activeTab}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            style={{ willChange: 'transform, opacity' }}
+          >
+            {activeTab === 'home' && (
+              <HomeView
+                activeTheme={activeTheme}
+                streak={state.streak}
+                balance={state.balance}
+                completedNodeIds={state.completedNodeIds}
+                solvedPuzzles={state.solvedPuzzles}
+                recentMatches={state.recentMatches}
+                onPlayQuick={handlePlayQuick}
+                onNavigate={handleSelectTab}
+                onOpenEmpire={() => setOpenDrawer('empire')}
+                onOpenStore={() => setOpenDrawer('store')}
+                onOpenProfile={() => setOpenDrawer('profile')}
+              />
+            )}
 
-              {activeTab === 'courses' && (
-                <CoursesView
-                  theme={activeTheme}
-                  soundEnabled={state.soundEnabled}
-                  progressMap={state.courseProgress}
-                  completedNodeIds={state.completedNodeIds}
-                  onCompleteNode={handleCompleteNode}
-                  onResetPath={handleResetPath}
-                />
-              )}
+            {activeTab === 'courses' && (
+              <CoursesView
+                theme={activeTheme}
+                soundEnabled={state.soundEnabled}
+                progressMap={state.courseProgress}
+                completedNodeIds={state.completedNodeIds}
+                onCompleteNode={handleCompleteNode}
+                onResetPath={handleResetPath}
+              />
+            )}
 
-              {activeTab === 'train' && (
-                <TrainView
-                  theme={activeTheme}
-                  balance={state.balance}
-                  soundEnabled={state.soundEnabled}
-                  solvedIds={state.solvedPuzzles}
-                  onSolvePuzzle={handleSolvePuzzle}
-                  onChallengeBot={(bot) => handlePlayQuick(bot)}
-                />
-              )}
+            {activeTab === 'train' && (
+              <TrainView
+                theme={activeTheme}
+                balance={state.balance}
+                soundEnabled={state.soundEnabled}
+                solvedIds={state.solvedPuzzles}
+                onSolvePuzzle={handleSolvePuzzle}
+                onChallengeBot={(bot) => handlePlayQuick(bot)}
+              />
+            )}
 
-              {activeTab === 'chat' && (
-                <ChatView
-                  playerClass={playerClass}
-                  balance={state.balance}
-                  messages={state.chatMessages}
-                  blockedUsers={state.blockedUsers}
-                  onSendMessage={handleSendMessage}
-                  onBlockUser={handleBlockUser}
-                  onReportMessage={() => {}}
-                />
-              )}
+            {activeTab === 'chat' && (
+              <ChatView
+                username={state.username}
+                avatarConfig={state.avatarConfig}
+                playerClass={playerClass}
+                balance={state.balance}
+                messages={state.chatMessages}
+                blockedUsers={state.blockedUsers}
+                onSendMessage={handleSendMessage}
+                onBlockUser={handleBlockUser}
+                onReportMessage={() => {}}
+                onAcceptChallenge={(bot) => handlePlayQuick(bot)}
+              />
+            )}
 
-              {activeTab === 'tournament' && (
-                <TournamentView
-                  playerClass={playerClass}
-                  balance={state.balance}
-                  registered={state.tournamentRegistered}
-                  onToggleRegister={() => {
-                    setState((prev) => ({
-                      ...prev,
-                      tournamentRegistered: !prev.tournamentRegistered,
-                    }));
-                    playChessSound('tap', state.soundEnabled);
-                    notify(
-                      state.tournamentRegistered
-                        ? 'Removed from Sunday Cup'
-                        : 'Checked in for Sunday Promotion Cup',
-                    );
-                  }}
-                />
-              )}
-            </motion.div>
-          </AnimatePresence>
+            {activeTab === 'tournament' && (
+              <TournamentView
+                playerClass={playerClass}
+                balance={state.balance}
+                registered={state.tournamentRegistered}
+                onToggleRegister={() => {
+                  setState((prev) => ({
+                    ...prev,
+                    tournamentRegistered: !prev.tournamentRegistered,
+                  }));
+                  playChessSound('tap', state.soundEnabled);
+                  notify(
+                    state.tournamentRegistered
+                      ? 'Removed from Sunday Cup'
+                      : 'Checked in for Sunday Promotion Cup',
+                  );
+                }}
+              />
+            )}
+          </motion.div>
         </main>
 
-        {/* Exact DESIGNSAMPLE.pdf Rounded 5-Tab Mobile Bottom Dock */}
+        {/* Exact Rounded 5-Tab Mobile Bottom Dock with Highlighted Smooth Unselected Icons */}
         {!playingBot && (
           <nav
-            className="lg:hidden fixed bottom-0 inset-x-0 z-40 rounded-t-2xl bg-[#0F0F13]/98 backdrop-blur-md border-t border-x border-[#26252D] px-2 pt-2 pb-2 safe-pb shadow-[0_-10px_28px_rgba(0,0,0,0.65)]"
+            className="lg:hidden fixed bottom-0 inset-x-0 z-40 rounded-t-2xl bg-[#100F15]/98 backdrop-blur-md border-t border-x border-[#2B2734] px-2 pt-2 pb-2 safe-pb shadow-[0_-10px_28px_rgba(0,0,0,0.65)]"
             aria-label="Mobile Navigation"
           >
             <div className="grid grid-cols-5 items-center gap-1">
@@ -456,15 +484,15 @@ export default function App() {
                     key={item.id}
                     type="button"
                     onClick={() => handleSelectTab(item.id)}
-                    className={`relative flex flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-xl transition-colors min-h-[56px] cursor-pointer ${
-                      active ? 'text-[#F06B78]' : 'text-[#847E83] hover:text-[#F8F4F5]'
+                    className={`relative flex flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-xl transition-colors duration-150 min-h-[56px] cursor-pointer ${
+                      active ? 'text-[#FF8592]' : 'text-[#CFC7CD] hover:text-white'
                     }`}
                   >
                     {active && (
                       <motion.span
                         layoutId="active-footer-pill"
-                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                        className="absolute inset-0 rounded-xl bg-[#AD303C]/14 border-[1.5px] border-[#C93D4C]"
+                        transition={{ type: 'spring', stiffness: 440, damping: 34 }}
+                        className="absolute inset-0 rounded-xl bg-[#AD303C]/20 border-[1.5px] border-[#E05160] shadow-[0_0_16px_rgba(224,81,96,0.22)]"
                         aria-hidden="true"
                       />
                     )}
@@ -473,8 +501,10 @@ export default function App() {
                       alt=""
                       aria-hidden="true"
                       referrerPolicy="no-referrer"
-                      className={`relative z-10 w-7 h-7 object-contain transition-all duration-150 ${
-                        active ? 'opacity-100 scale-105 drop-shadow-[0_2px_6px_rgba(201,61,76,0.45)]' : 'opacity-55 grayscale-[55%]'
+                      className={`relative z-10 w-7 h-7 object-contain transition-transform duration-150 ${
+                        active
+                          ? 'opacity-100 scale-110 brightness-110 drop-shadow-[0_3px_10px_rgba(240,107,120,0.55)]'
+                          : 'opacity-90 scale-100 brightness-105 saturate-[0.95] drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]'
                       }`}
                     />
                     <span className="relative z-10 text-[10.5px] font-bold tracking-tight whitespace-nowrap leading-none">
@@ -529,6 +559,7 @@ export default function App() {
         <ProfileView
           open={openDrawer === 'profile'}
           username={state.username}
+          avatarConfig={state.avatarConfig}
           playerClass={playerClass}
           streak={state.streak}
           balance={state.balance}
@@ -541,6 +572,9 @@ export default function App() {
           recentMatches={state.recentMatches}
           onUpdateUsername={(nextName) =>
             setState((prev) => ({ ...prev, username: nextName }))
+          }
+          onUpdateAvatar={(nextAvatar) =>
+            setState((prev) => ({ ...prev, avatarConfig: nextAvatar }))
           }
           onAddFriend={(friend) =>
             setState((prev) =>
