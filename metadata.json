@@ -1,0 +1,6 @@
+{
+  "name": "EliteChess",
+  "description": "Mobile-first dark rose-pink chess platform with live sparring, opening courses, tactical puzzles, Class-segmented chat, Sunday promotion tournaments, Chess Empire, and Royal Store.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

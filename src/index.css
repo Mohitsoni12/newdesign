@@ -1,0 +1,116 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: dark;
+  /* Exact sampled EliteChess rose-pink dark swatch */
+  --brand-light: #B63643;
+  --brand-primary: #AD303C;
+  --brand-deep: #9E2834;
+  --brand-soft: rgba(173, 48, 60, 0.16);
+  --brand-border: rgba(182, 54, 67, 0.45);
+
+  /* 70-80% matte dark obsidian surfaces */
+  --bg-canvas: #0D0D0F;
+  --bg-surface: #151418;
+  --bg-elevated: #1E1C22;
+  --bg-nav: #100F13;
+  --border-subtle: #2C2831;
+
+  /* Text hierarchy */
+  --text-primary: #F7F3F4;
+  --text-secondary: #A39BA0;
+  --text-muted: #766F74;
+
+  /* Reference-inspired warm cream card accent */
+  --card-cream: #F5EBED;
+
+  /* Active board theme variables (dynamically updated by Royal Store / Settings) */
+  --board-light: #F5EFF0;
+  --board-dark: #AD303C;
+  --board-border: #9E2834;
+  --board-coord-light: #8C2530;
+  --board-coord-dark: #F5EFF0;
+
+  /* Font families */
+  --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-clock {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
+  }
+}
+
+/* Signature rose-pink checkerboard band for the Courses header */
+.rose-checker-band {
+  background-color: var(--brand-primary);
+  background-image:
+    linear-gradient(45deg, var(--brand-deep) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--brand-deep) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--brand-deep) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--brand-deep) 75%);
+  background-size: 64px 64px;
+  background-position: 0 0, 0 32px, 32px -32px, -32px 0;
+}
+
+/* Quiet custom scrollbars for horizontal carousels & chat */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.safe-pb {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.safe-pt {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Subtle crisp piece transition */
+@keyframes soft-pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.animate-soft-pop {
+  animation: soft-pop 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-soft-pop {
+    animation: none;
+  }
+}
