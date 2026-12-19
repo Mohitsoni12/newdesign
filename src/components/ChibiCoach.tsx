@@ -30,9 +30,8 @@ function renderHighlighted(text: string, highlight?: string) {
 }
 
 /**
- * Original COTE-style chibi academy strategist mascot framed identically to DESIGNSAMPLE.pdf:
- * - 'side': borderless portrait left + dark rounded speech bubble with left triangle pointer (p18, p19, p27, p35)
- * - 'centered': dark rounded speech bubble with downward pointer sitting above centered bust (p1)
+ * Original COTE-style chibi academy strategist mascot showcasing the new
+ * nano-banana sprite sheet WITH full dark-obsidian chess-academy bookshelf backgrounds.
  */
 export const ChibiCoach: React.FC<ChibiCoachProps> = ({
   mood = 'calm',
@@ -45,10 +44,10 @@ export const ChibiCoach: React.FC<ChibiCoachProps> = ({
   className = '',
 }) => {
   if (variant === 'centered') {
-    const bustSize = size === 'lg' ? 'w-36 h-36' : size === 'sm' ? 'w-24 h-24' : 'w-28 h-28';
+    const frameClass =
+      size === 'lg' ? 'w-56 aspect-[16/10]' : size === 'sm' ? 'w-36 aspect-[16/10]' : 'w-44 aspect-[16/10]';
     return (
       <div className={`flex flex-col items-center ${className}`}>
-        {/* Speech bubble sitting above mascot with downward tail (PDF p1) */}
         <AnimatePresence mode="wait">
           <motion.div
             key={`${mood}-${text}`}
@@ -56,7 +55,7 @@ export const ChibiCoach: React.FC<ChibiCoachProps> = ({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="relative max-w-[330px] rounded-2xl bg-[#161619] border border-[#2C2A30] px-5 py-3 text-center shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
+            className="relative max-w-[340px] rounded-2xl bg-[#161619] border border-[#2C2A30] px-5 py-3 text-center shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
           >
             <p className="relative z-10 text-[13.5px] font-medium text-[#F4EEF0] leading-snug">
               {renderHighlighted(text, highlight)}
@@ -77,22 +76,22 @@ export const ChibiCoach: React.FC<ChibiCoachProps> = ({
           </motion.div>
         </AnimatePresence>
 
-        {/* Borderless centered chibi bust floating smoothly onto canvas */}
+        {/* Rich-background academy chibi portrait card with subtle float */}
         <motion.div
-          animate={{ y: [0, -4, 0] }}
+          animate={{ y: [0, -3.5, 0] }}
           transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
-          className={`relative ${bustSize} mt-2 -mb-2 shrink-0 select-none pointer-events-none`}
+          className={`relative ${frameClass} mt-3 rounded-2xl overflow-hidden border-[1.5px] border-[#C93D4C]/55 bg-[#0A0A0C] shadow-[0_12px_28px_rgba(0,0,0,0.6)] shrink-0 select-none pointer-events-none`}
         >
           <AnimatePresence mode="wait">
             <motion.img
               key={mood}
               src={COACH_ASSETS[mood]}
               alt="EliteChess Chibi Coach"
-              initial={{ opacity: 0, scale: 0.92 }}
+              initial={{ opacity: 0, scale: 0.94 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.96 }}
+              exit={{ opacity: 0, scale: 0.97 }}
               transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="w-full h-full object-cover object-top coach-blend mix-blend-lighten"
+              className="w-full h-full object-cover object-center"
               referrerPolicy="no-referrer"
             />
           </AnimatePresence>
@@ -101,27 +100,27 @@ export const ChibiCoach: React.FC<ChibiCoachProps> = ({
     );
   }
 
-  const imgSize =
-    size === 'sm' ? 'w-14 h-14' : size === 'lg' ? 'w-24 h-24' : 'w-[78px] h-[78px]';
+  const frameSize =
+    size === 'sm' ? 'w-20 h-14' : size === 'lg' ? 'w-32 h-22' : 'w-24 h-16';
 
   return (
     <div className={`flex items-center gap-3 ${className}`}>
-      {/* Borderless animated Chibi Portrait floating directly on dark canvas (PDF p18, p27, p35) */}
+      {/* Framed chibi academy scene showing bookshelf & floating chessboard background */}
       <motion.div
-        animate={{ y: [0, -3.5, 0] }}
+        animate={{ y: [0, -2.5, 0] }}
         transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
-        className={`relative ${imgSize} shrink-0 select-none pointer-events-none`}
+        className={`relative ${frameSize} shrink-0 rounded-2xl overflow-hidden border-[1.5px] border-[#C93D4C]/55 bg-[#0A0A0C] shadow-[0_8px_20px_rgba(0,0,0,0.52)] select-none pointer-events-none`}
       >
         <AnimatePresence mode="wait">
           <motion.img
             key={mood}
             src={COACH_ASSETS[mood]}
             alt="EliteChess Chibi Coach"
-            initial={{ opacity: 0, scale: 0.92 }}
+            initial={{ opacity: 0, scale: 0.94 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.96 }}
+            exit={{ opacity: 0, scale: 0.97 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full h-full object-cover object-top coach-blend mix-blend-lighten"
+            className="w-full h-full object-cover object-center"
             referrerPolicy="no-referrer"
           />
         </AnimatePresence>

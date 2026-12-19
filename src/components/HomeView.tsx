@@ -20,6 +20,7 @@ import {
 } from '../data/eliteData';
 import { ChessBoard } from './ChessBoard';
 import { ChibiCoach } from './ChibiCoach';
+import { UI_ICONS } from '../data/spriteAssets';
 
 export interface RecentMatch {
   id: string;
@@ -122,7 +123,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       {/* Borderless Chibi Coach Greeting Strip (PDF style) */}
       <ChibiCoach
         variant="side"
-        mood="calm"
+        mood="coach"
         size="md"
         text="Welcome back. Clear one guided lesson today before the Sunday Cup."
         highlight="guided lesson"
@@ -130,16 +131,20 @@ export const HomeView: React.FC<HomeViewProps> = ({
         onAction={() => onNavigate('courses')}
       />
 
-      {/* Exact PDF p13-inspired Streak Strip */}
+      {/* Exact PDF p13-inspired Streak Strip with 3D Flame Sprite */}
       <button
         type="button"
         onClick={onOpenProfile}
         className="w-full text-left rounded-2xl bg-[#141416] border border-[#26242A] hover:border-[#C93D4C]/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors cursor-pointer"
       >
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-[#AD303C]/18 border border-[#C93D4C]/40 flex items-center justify-center shrink-0">
-            <Flame className="w-7 h-7 text-[#F06B78] fill-[#F06B78]/85" />
-          </div>
+          <img
+            src={UI_ICONS.flame}
+            alt=""
+            aria-hidden="true"
+            referrerPolicy="no-referrer"
+            className="w-14 h-14 object-contain shrink-0 drop-shadow-[0_6px_14px_rgba(240,107,120,0.4)]"
+          />
           <div>
             <div className="font-display text-lg font-extrabold text-white leading-tight">
               {streak} days in a row!
@@ -286,9 +291,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <div className="rounded-2xl bg-[#141416] border border-[#26242A] p-5 flex flex-col justify-between gap-4">
           <div className="flex items-center gap-4">
             <img
-              src={COURSE_ASSETS.trophyCrest}
+              src={UI_ICONS.trophy}
               alt="Sunday Class Promotion Trophy"
-              className="w-16 h-16 rounded-2xl object-cover border border-[#2C2A30] shrink-0"
+              className="w-16 h-16 object-contain shrink-0 drop-shadow-[0_8px_16px_rgba(0,0,0,0.55)]"
               referrerPolicy="no-referrer"
             />
             <div>

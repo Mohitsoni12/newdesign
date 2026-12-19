@@ -3,10 +3,10 @@ import { motion } from 'framer-motion';
 import { Search, MoreVertical, Clock } from 'lucide-react';
 import {
   BoardTheme,
-  COURSE_ASSETS,
   COURSES,
   CourseItem,
 } from '../data/eliteData';
+import { BADGE_ICONS, UI_ICONS } from '../data/spriteAssets';
 import { BoardArrow } from '../data/lessonPathData';
 import { ChessBoard } from './ChessBoard';
 import { CoursePathModal } from './CoursePathModal';
@@ -25,9 +25,9 @@ const CATEGORIES: Array<{
   label: string;
   image: string;
 }> = [
-  { id: 'fundamentals', label: 'Fundamentals', image: COURSE_ASSETS.fundamentals },
-  { id: 'openings-black', label: 'Openings - Black', image: COURSE_ASSETS.openingsBlack },
-  { id: 'openings-white', label: 'Openings - White', image: COURSE_ASSETS.openingsWhite },
+  { id: 'fundamentals', label: 'Fundamentals', image: UI_ICONS.courses },
+  { id: 'openings-black', label: 'Openings - Black', image: BADGE_ICONS.openingsBlack },
+  { id: 'openings-white', label: 'Openings - White', image: BADGE_ICONS.openingsWhite },
 ];
 
 // Exact 8 radiating cyan arrows from DESIGNSAMPLE.pdf p7 "Learn to play" card
@@ -115,7 +115,7 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
                   <img
                     src={cat.image}
                     alt={cat.label}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-contain p-2 drop-shadow-[0_6px_10px_rgba(0,0,0,0.22)]"
                     referrerPolicy="no-referrer"
                   />
                 </div>
@@ -186,7 +186,7 @@ export const CoursesView: React.FC<CoursesViewProps> = ({
                 src={section.image}
                 alt=""
                 aria-hidden="true"
-                className="w-14 h-14 rounded-2xl object-cover drop-shadow-[0_10px_18px_rgba(0,0,0,0.65)] shrink-0"
+                className="w-16 h-16 object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.65)] shrink-0"
                 referrerPolicy="no-referrer"
               />
             </div>

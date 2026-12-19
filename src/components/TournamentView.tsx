@@ -8,6 +8,7 @@ import {
   SUNDAY_STANDINGS,
 } from '../data/eliteData';
 import { ChibiCoach } from './ChibiCoach';
+import { UI_ICONS } from '../data/spriteAssets';
 
 interface TournamentViewProps {
   playerClass: PlayerClass;
@@ -72,9 +73,9 @@ export const TournamentView: React.FC<TournamentViewProps> = ({
         </div>
         <div className="p-5 flex flex-col sm:flex-row sm:items-center gap-5">
           <img
-            src={COURSE_ASSETS.trophyCrest}
+            src={UI_ICONS.trophy}
             alt="Sunday Class Promotion Cup Trophy"
-            className="w-20 h-20 rounded-2xl object-cover border border-[#2C2A30] shrink-0"
+            className="w-24 h-24 object-contain shrink-0 drop-shadow-[0_10px_22px_rgba(0,0,0,0.6)]"
             referrerPolicy="no-referrer"
           />
           <div className="flex-1 space-y-1.5">

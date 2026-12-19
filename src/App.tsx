@@ -29,6 +29,8 @@ import { ChatView } from './components/ChatView';
 import { TournamentView } from './components/TournamentView';
 import { PlayArena } from './components/PlayArena';
 import { EmpireDrawer, ProfileDrawer, StoreDrawer } from './components/HubDrawers';
+import { PieceSetProvider } from './components/ChessPieces';
+import { PieceSetId, UI_ICONS } from './data/spriteAssets';
 import { playChessSound } from './utils/audio';
 
 const STORAGE_KEY = 'elitechess_newtheme_state_v1';
@@ -37,6 +39,7 @@ interface SavedState {
   balance: number;
   streak: number;
   activeThemeId: string;
+  pieceSet: PieceSetId;
   unlockedThemes: string[];
   courseProgress: Record<string, number>;
   completedNodeIds: string[];
@@ -59,6 +62,7 @@ const DEFAULT_STATE: SavedState = {
   balance: 1850,
   streak: 6,
   activeThemeId: 'theme-rose-crimson',
+  pieceSet: 'elite-native',
   unlockedThemes: ['theme-rose-crimson'],
   courseProgress: {
     'italian-game': 8,
@@ -87,12 +91,17 @@ function loadState(): SavedState {
   }
 }
 
-const NAV_ITEMS: Array<{ id: NavTab; label: string; icon: React.ComponentType<{ className?: string }> }> = [
-  { id: 'courses', label: 'Courses', icon: BookOpen },
-  { id: 'train', label: 'Train', icon: Dumbbell },
-  { id: 'home', label: 'Home', icon: Home },
-  { id: 'chat', label: 'Chat', icon: MessageSquare },
-  { id: 'tournament', label: 'Tournament', icon: Trophy },
+const NAV_ITEMS: Array<{
+  id: NavTab;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  sprite: string;
+}> = [
+  { id: 'courses', label: 'Courses', icon: BookOpen, sprite: UI_ICONS.courses },
+  { id: 'train', label: 'Train', icon: Dumbbell, sprite: UI_ICONS.train },
+  { id: 'home', label: 'Home', icon: Home, sprite: UI_ICONS.home },
+  { id: 'chat', label: 'Chat', icon: MessageSquare, sprite: UI_ICONS.chat },
+  { id: 'tournament', label: 'Tournament', icon: Trophy, sprite: UI_ICONS.trophy },
 ];
 
 export default function App() {
@@ -273,6 +282,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+      <PieceSetProvider value={state.pieceSet}>
       <div className="min-h-dvh bg-[#0A0A0C] text-[#F8F4F5] flex flex-col">
         {/* Desktop Header always visible; Mobile Header only on Home so PDF screens sit flush at top */}
         <header
@@ -424,14 +434,13 @@ export default function App() {
           >
             <div className="grid grid-cols-5 items-center gap-1">
               {NAV_ITEMS.map((item) => {
-                const Icon = item.icon;
                 const active = activeTab === item.id;
                 return (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => handleSelectTab(item.id)}
-                    className={`relative flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl transition-colors min-h-[54px] cursor-pointer ${
+                    className={`relative flex flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-xl transition-colors min-h-[56px] cursor-pointer ${
                       active ? 'text-[#F06B78]' : 'text-[#847E83] hover:text-[#F8F4F5]'
                     }`}
                   >
@@ -443,7 +452,15 @@ export default function App() {
                         aria-hidden="true"
                       />
                     )}
-                    <Icon className="relative z-10 w-[21px] h-[21px]" />
+                    <img
+                      src={item.sprite}
+                      alt=""
+                      aria-hidden="true"
+                      referrerPolicy="no-referrer"
+                      className={`relative z-10 w-7 h-7 object-contain transition-all duration-150 ${
+                        active ? 'opacity-100 scale-105 drop-shadow-[0_2px_6px_rgba(201,61,76,0.45)]' : 'opacity-55 grayscale-[55%]'
+                      }`}
+                    />
                     <span className="relative z-10 text-[10.5px] font-bold tracking-tight whitespace-nowrap leading-none">
                       {item.label}
                     </span>
@@ -471,6 +488,16 @@ export default function App() {
           balance={state.balance}
           unlockedThemes={state.unlockedThemes}
           activeThemeId={state.activeThemeId}
+          pieceSet={state.pieceSet}
+          onChangePieceSet={(nextSet) => {
+            setState((prev) => ({ ...prev, pieceSet: nextSet }));
+            playChessSound('tap', state.soundEnabled);
+            notify(
+              nextSet === 'elite-native'
+                ? 'Equipped EliteChess Native pieces'
+                : 'Equipped Classic Staunton pieces',
+            );
+          }}
           onClose={() => setOpenDrawer(null)}
           onSelectTheme={handleSelectTheme}
         />
@@ -488,6 +515,16 @@ export default function App() {
           playerClass={playerClass}
           streak={state.streak}
           balance={state.balance}
+          pieceSet={state.pieceSet}
+          onChangePieceSet={(nextSet) => {
+            setState((prev) => ({ ...prev, pieceSet: nextSet }));
+            playChessSound('tap', state.soundEnabled);
+            notify(
+              nextSet === 'elite-native'
+                ? 'Equipped EliteChess Native pieces'
+                : 'Equipped Classic Staunton pieces',
+            );
+          }}
           soundEnabled={state.soundEnabled}
           onToggleSound={() =>
             setState((prev) => ({ ...prev, soundEnabled: !prev.soundEnabled }))
@@ -511,6 +548,7 @@ export default function App() {
           )}
         </AnimatePresence>
       </div>
+      </PieceSetProvider>
     </MotionConfig>
   );
 }

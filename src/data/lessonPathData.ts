@@ -1,9 +1,12 @@
-export type CoachMood = 'calm' | 'thinking' | 'happy';
+import { CHIBI_PORTRAITS } from './spriteAssets';
+
+export type CoachMood = 'calm' | 'thinking' | 'happy' | 'coach';
 
 export const COACH_ASSETS: Record<CoachMood, string> = {
-  calm: '/src/assets/images/chibi_coach_calm_1797660750776.jpg',
-  thinking: '/src/assets/images/chibi_coach_thinking_1797660750625.jpg',
-  happy: '/src/assets/images/chibi_coach_happy_1797660749678.jpg',
+  calm: CHIBI_PORTRAITS.calm,
+  thinking: CHIBI_PORTRAITS.thinking,
+  happy: CHIBI_PORTRAITS.happy,
+  coach: CHIBI_PORTRAITS.coach,
 };
 
 export interface BoardArrow {

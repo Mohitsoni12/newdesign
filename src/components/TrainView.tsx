@@ -25,7 +25,7 @@ import {
 } from '../data/eliteData';
 import { ChessBoard } from './ChessBoard';
 import { ChibiCoach } from './ChibiCoach';
-import { ChessPiece } from './ChessPieces';
+import { BADGE_ICONS, UI_ICONS } from '../data/spriteAssets';
 import { playChessSound } from '../utils/audio';
 
 interface TrainViewProps {
@@ -133,9 +133,13 @@ export const TrainView: React.FC<TrainViewProps> = ({
               transition={{ type: 'spring', stiffness: 300, damping: 20 }}
               className="flex flex-col items-center gap-6"
             >
-              <div className="w-28 h-28 rounded-3xl bg-[#2A1014] border border-[#DC2638]/40 flex items-center justify-center shadow-[0_12px_32px_rgba(220,38,56,0.28)]">
-                <HeartCrack className="w-16 h-16 text-[#EF4444]" strokeWidth={2.2} />
-              </div>
+              <img
+                src={UI_ICONS.heartcrack}
+                alt=""
+                aria-hidden="true"
+                referrerPolicy="no-referrer"
+                className="w-32 h-32 object-contain drop-shadow-[0_12px_28px_rgba(220,38,56,0.4)]"
+              />
               <h2 className="font-display text-2xl font-extrabold text-white leading-snug max-w-[280px]">
                 Not this time! Keep practising, then give it another go.
               </h2>
@@ -379,48 +383,42 @@ export const TrainView: React.FC<TrainViewProps> = ({
     id: string;
     title: string;
     subtitle: string;
-    badgeColor: string;
-    icon: React.ComponentType<{ className?: string }>;
+    sprite: string;
     action: () => void;
   }> = [
     {
       id: 'puzzle',
       title: 'Puzzle',
       subtitle: `Find the best move, one puzzle at a time. (${solvedCount}/${PUZZLES.length})`,
-      badgeColor: '#D94654',
-      icon: Puzzle,
+      sprite: UI_ICONS.puzzle,
       action: () => openPuzzleMode(0),
     },
     {
       id: 'bots',
       title: 'AI Bots',
       subtitle: 'Spar 8 club & master personalities from Class D to Elite.',
-      badgeColor: '#E07A3D',
-      icon: Swords,
+      sprite: BADGE_ICONS.counters,
       action: () => setScreen('bots'),
     },
     {
       id: 'blunder',
       title: 'Blunder Check',
       subtitle: 'Spot the danger before you play.',
-      badgeColor: '#EAB308',
-      icon: SearchCode,
+      sprite: BADGE_ICONS.blunder,
       action: () => openPuzzleMode(1),
     },
     {
       id: 'defense',
       title: 'Tactical Defense',
       subtitle: 'Spot threats and find a way to hold.',
-      badgeColor: '#C93D4C',
-      icon: Shield,
+      sprite: BADGE_ICONS.defense,
       action: () => openPuzzleMode(2),
     },
     {
       id: 'themes',
       title: 'Puzzles by theme',
       subtitle: 'Pick a motif and sharpen forcing lines.',
-      badgeColor: '#B84B78',
-      icon: Layers,
+      sprite: UI_ICONS.trophy,
       action: () => openPuzzleMode(3),
     },
   ];
@@ -438,11 +436,11 @@ export const TrainView: React.FC<TrainViewProps> = ({
         </div>
       </div>
 
-      {/* Exact PDF p14 Hero Crimson/Rose Card: "Correct my mistakes" + White Knight + ?? */}
+      {/* Exact PDF p14 Hero Crimson/Rose Card with 3D Knight + ?? Sprite */}
       <button
         type="button"
         onClick={() => openPuzzleMode(0)}
-        className="w-full text-left relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#8D1E2E] via-[#AD303C] to-[#741B25] border border-[#C93D4C]/70 border-b-[4px] border-b-[#4F1119] p-5 flex items-center justify-between gap-4 cursor-pointer active:translate-y-0.5 transition-transform shadow-[0_10px_28px_rgba(173,48,60,0.3)]"
+        className="w-full text-left relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#8D1E2E] via-[#AD303C] to-[#741B25] border border-[#C93D4C]/70 border-b-[4px] border-b-[#4F1119] px-5 py-4 flex items-center justify-between gap-4 cursor-pointer active:translate-y-0.5 transition-transform shadow-[0_10px_28px_rgba(173,48,60,0.3)]"
       >
         <div className="space-y-1 z-10">
           <h2 className="font-display text-[20px] font-extrabold text-white leading-tight">
@@ -451,14 +449,17 @@ export const TrainView: React.FC<TrainViewProps> = ({
           <p className="text-[13px] text-white/85">Turn your mistakes into practice.</p>
         </div>
 
-        <div className="relative flex items-center shrink-0 pr-1">
-          <span className="absolute -top-3 -right-1 px-2 py-0.5 rounded-md bg-white text-[10px] font-extrabold text-[#8D1E2E] shadow">
+        <div className="relative flex items-center shrink-0">
+          <span className="absolute -top-1 right-0 px-2 py-0.5 rounded-md bg-white text-[10px] font-extrabold text-[#8D1E2E] shadow z-10">
             PRO
           </span>
-          <ChessPiece color="w" type="n" className="w-14 h-14 drop-shadow-[0_6px_12px_rgba(0,0,0,0.35)] -mr-2" />
-          <div className="w-12 h-12 rounded-xl bg-[#DC2638] border-b-[4px] border-[#8E1522] flex items-center justify-center font-display font-extrabold text-xl text-white rotate-[6deg] shadow-lg">
-            ??
-          </div>
+          <img
+            src={BADGE_ICONS.mistakes}
+            alt=""
+            aria-hidden="true"
+            referrerPolicy="no-referrer"
+            className="w-20 h-20 object-contain drop-shadow-[0_8px_16px_rgba(0,0,0,0.4)]"
+          />
         </div>
       </button>
 
@@ -466,36 +467,34 @@ export const TrainView: React.FC<TrainViewProps> = ({
       <section className="space-y-3">
         <h2 className="font-display text-[20px] font-extrabold text-white">Tactics</h2>
         <div className="space-y-2.5">
-          {tacticsCards.map((item, idx) => {
-            const Icon = item.icon;
-            return (
-              <motion.button
-                key={item.id}
-                type="button"
-                onClick={item.action}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: idx * 0.04, duration: 0.22 }}
-                className="w-full text-left rounded-2xl bg-[#141416] hover:bg-[#1B1A1F] border border-[#26242A] hover:border-[#C93D4C]/60 px-4 py-4 flex items-center gap-4 cursor-pointer active:scale-[0.99] transition-all"
-              >
-                <div
-                  className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 drop-shadow-[0_6px_12px_rgba(0,0,0,0.5)]"
-                  style={{ backgroundColor: `${item.badgeColor}22` }}
-                >
-                  <Icon className="w-7 h-7" />
+          {tacticsCards.map((item, idx) => (
+            <motion.button
+              key={item.id}
+              type="button"
+              onClick={item.action}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: idx * 0.04, duration: 0.22 }}
+              className="w-full text-left rounded-2xl bg-[#141416] hover:bg-[#1B1A1F] border border-[#26242A] hover:border-[#C93D4C]/60 px-4 py-3.5 flex items-center gap-4 cursor-pointer active:scale-[0.99] transition-all"
+            >
+              <img
+                src={item.sprite}
+                alt=""
+                aria-hidden="true"
+                referrerPolicy="no-referrer"
+                className="w-14 h-14 object-contain shrink-0 drop-shadow-[0_8px_14px_rgba(0,0,0,0.55)]"
+              />
+              <div className="min-w-0 flex-1">
+                <div className="font-display text-[17px] font-extrabold text-white leading-tight">
+                  {item.title}
                 </div>
-                <div className="min-w-0 flex-1">
-                  <div className="font-display text-[17px] font-extrabold text-white leading-tight">
-                    {item.title}
-                  </div>
-                  <p className="text-[12.5px] text-[#A69FA4] leading-snug mt-0.5 line-clamp-2">
-                    {item.subtitle}
-                  </p>
-                </div>
-                <ChevronRight className="w-5 h-5 text-[#70696E] shrink-0" />
-              </motion.button>
-            );
-          })}
+                <p className="text-[12.5px] text-[#A69FA4] leading-snug mt-0.5 line-clamp-2">
+                  {item.subtitle}
+                </p>
+              </div>
+              <ChevronRight className="w-5 h-5 text-[#70696E] shrink-0" />
+            </motion.button>
+          ))}
         </div>
       </section>
     </div>

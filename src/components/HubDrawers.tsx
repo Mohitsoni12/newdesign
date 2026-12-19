@@ -8,13 +8,17 @@ import {
   PlayerClass,
 } from '../data/eliteData';
 import { COACH_ASSETS } from '../data/lessonPathData';
+import { NATIVE_PIECE_SPRITES, PieceSetId, UI_ICONS } from '../data/spriteAssets';
 import { ChessBoard } from './ChessBoard';
+import { ChessPiece } from './ChessPieces';
 
 interface StoreDrawerProps {
   open: boolean;
   balance: number;
   unlockedThemes: string[];
   activeThemeId: string;
+  pieceSet: PieceSetId;
+  onChangePieceSet: (set: PieceSetId) => void;
   onClose: () => void;
   onSelectTheme: (theme: BoardTheme) => void;
 }
@@ -24,6 +28,8 @@ export const StoreDrawer: React.FC<StoreDrawerProps> = ({
   balance,
   unlockedThemes,
   activeThemeId,
+  pieceSet,
+  onChangePieceSet,
   onClose,
   onSelectTheme,
 }) => {
@@ -50,7 +56,63 @@ export const StoreDrawer: React.FC<StoreDrawerProps> = ({
           </button>
         </div>
 
-        <div className="overflow-y-auto p-5 grid grid-cols-1 sm:grid-cols-2 gap-4 no-scrollbar">
+        <div className="overflow-y-auto p-5 space-y-5 no-scrollbar">
+          {/* EliteChess Native Chess Pieces Theme Selector */}
+          <div className="space-y-2.5">
+            <h3 className="font-display text-sm font-extrabold text-white">Chess Piece Theme</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {(
+                [
+                  {
+                    id: 'elite-native' as PieceSetId,
+                    name: 'EliteChess Native',
+                    desc: 'Ivory pearl & obsidian with crimson-gold collars',
+                  },
+                  {
+                    id: 'classic-svg' as PieceSetId,
+                    name: 'Classic Staunton',
+                    desc: 'Minimalist crisp vector silhouettes',
+                  },
+                ]
+              ).map((opt) => {
+                const active = pieceSet === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => onChangePieceSet(opt.id)}
+                    className={`text-left rounded-2xl p-3.5 border-[1.5px] transition-colors cursor-pointer space-y-2.5 ${
+                      active
+                        ? 'border-[#C93D4C] bg-[#1D1216]'
+                        : 'border-[#26242A] bg-[#0A0A0C] hover:border-[#3A3740]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-display text-sm font-extrabold text-white">
+                        {opt.name}
+                      </span>
+                      {active && (
+                        <span className="text-[10px] font-extrabold text-[#F06B78] uppercase">
+                          Active
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center justify-between gap-1 rounded-xl bg-[#AD303C]/85 px-2.5 py-2">
+                      {(['p', 'n', 'b', 'r', 'q', 'k'] as const).map((pt) => (
+                        <div key={pt} className="w-7 h-7">
+                          <ChessPiece color={pt === 'n' || pt === 'q' ? 'b' : 'w'} type={pt} pieceSet={opt.id} />
+                        </div>
+                      ))}
+                    </div>
+                    <p className="text-[11px] text-[#A69FA4]">{opt.desc}</p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <h3 className="font-display text-sm font-extrabold text-white pt-1">Board Themes</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {BOARD_THEMES.map((t) => {
             const owned = unlockedThemes.includes(t.id);
             const active = activeThemeId === t.id;
@@ -85,6 +147,7 @@ export const StoreDrawer: React.FC<StoreDrawerProps> = ({
               </div>
             );
           })}
+          </div>
         </div>
       </div>
     </div>
@@ -177,6 +240,8 @@ interface ProfileDrawerProps {
   playerClass: PlayerClass;
   streak: number;
   balance: number;
+  pieceSet: PieceSetId;
+  onChangePieceSet: (set: PieceSetId) => void;
   soundEnabled: boolean;
   onToggleSound: () => void;
   onClose: () => void;
@@ -190,6 +255,8 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({
   playerClass,
   streak,
   balance,
+  pieceSet,
+  onChangePieceSet,
   soundEnabled,
   onToggleSound,
   onClose,
@@ -289,19 +356,19 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({
           <div className="space-y-3">
             <h3 className="font-display text-lg font-extrabold text-white">Overview</h3>
             <div className="grid grid-cols-2 gap-3 text-sm">
-              <div className="flex items-center gap-2.5 font-extrabold text-white">
-                <Flame className="w-5 h-5 text-[#F06B78] fill-[#F06B78]" />
+              <div className="flex items-center gap-2 font-extrabold text-white">
+                <img src={UI_ICONS.flame} alt="" aria-hidden="true" referrerPolicy="no-referrer" className="w-6 h-6 object-contain" />
                 <span>{streak} days</span>
               </div>
-              <div className="flex items-center gap-2.5 font-extrabold text-white">
+              <div className="flex items-center gap-2 font-extrabold text-white">
                 <Flame className="w-5 h-5 text-[#FBBF24]" />
                 <span>Record {Math.max(streak, 6)}</span>
               </div>
-              <div className="flex items-center gap-2.5 font-extrabold text-white font-clock">
-                <Trophy className="w-5 h-5 text-[#D4A853]" />
+              <div className="flex items-center gap-2 font-extrabold text-white font-clock">
+                <img src={UI_ICONS.trophy} alt="" aria-hidden="true" referrerPolicy="no-referrer" className="w-6 h-6 object-contain" />
                 <span>{balance}</span>
               </div>
-              <div className="flex items-center gap-2.5 font-extrabold text-[#A69FA4]">
+              <div className="flex items-center gap-2 font-extrabold text-[#A69FA4]">
                 <span className="text-xs px-2 py-0.5 rounded-md bg-[#1D1C20] border border-[#2C2A30] text-white">
                   {playerClass}
                 </span>
@@ -323,6 +390,29 @@ export const ProfileDrawer: React.FC<ProfileDrawerProps> = ({
               ))}
             </div>
           </div>
+
+          {/* Piece set quick toggle */}
+          <button
+            type="button"
+            onClick={() =>
+              onChangePieceSet(pieceSet === 'elite-native' ? 'classic-svg' : 'elite-native')
+            }
+            className="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-[#141416] border border-[#26242A] text-sm cursor-pointer"
+          >
+            <span className="flex items-center gap-2.5 font-bold text-white">
+              <img
+                src={NATIVE_PIECE_SPRITES.w.n}
+                alt=""
+                aria-hidden="true"
+                referrerPolicy="no-referrer"
+                className="w-6 h-6 object-contain"
+              />
+              Chess Piece Style
+            </span>
+            <span className="text-xs font-extrabold text-[#F06B78]">
+              {pieceSet === 'elite-native' ? 'Elite Native' : 'Classic SVG'}
+            </span>
+          </button>
 
           {/* Settings */}
           <button

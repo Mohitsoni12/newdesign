@@ -1,16 +1,50 @@
-import React from 'react';
+import React, { createContext, useContext } from 'react';
+import { NATIVE_PIECE_SPRITES, PieceSetId } from '../data/spriteAssets';
+
+const PieceSetContext = createContext<PieceSetId>('elite-native');
+
+export const PieceSetProvider: React.FC<{ value: PieceSetId; children: React.ReactNode }> = ({
+  value,
+  children,
+}) => <PieceSetContext.Provider value={value}>{children}</PieceSetContext.Provider>;
+
+export function usePieceSet(): PieceSetId {
+  return useContext(PieceSetContext);
+}
 
 interface ChessPieceProps {
   color: 'w' | 'b';
   type: 'p' | 'n' | 'b' | 'r' | 'q' | 'k';
   className?: string;
+  pieceSet?: PieceSetId;
 }
 
 /**
- * Crisp Staunton-style inline SVG chess pieces tuned for high contrast
- * on both deep rose-pink (#AD303C) and warm cream (#F5EFF0) squares.
+ * Renders either the custom EliteChess Native Theme sprite set (default)
+ * or crisp Staunton-style inline SVGs tuned for rose-pink & warm cream squares.
  */
-export const ChessPiece: React.FC<ChessPieceProps> = ({ color, type, className = 'w-full h-full' }) => {
+export const ChessPiece: React.FC<ChessPieceProps> = ({
+  color,
+  type,
+  className = 'w-full h-full',
+  pieceSet,
+}) => {
+  const ctxSet = usePieceSet();
+  const activeSet = pieceSet ?? ctxSet;
+
+  if (activeSet === 'elite-native') {
+    return (
+      <img
+        src={NATIVE_PIECE_SPRITES[color][type]}
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        referrerPolicy="no-referrer"
+        className={`${className} object-contain select-none pointer-events-none drop-shadow-[0_2px_2px_rgba(0,0,0,0.32)]`}
+      />
+    );
+  }
+
   const isWhite = color === 'w';
   const fill = isWhite ? '#FCF9FA' : '#18161C';
   const stroke = isWhite ? '#231D20' : '#EFE7EA';
